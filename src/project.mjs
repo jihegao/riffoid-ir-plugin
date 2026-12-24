@@ -3,6 +3,7 @@ import { readFile, writeFile, mkdir, rename, realpath, readdir, rm } from 'node:
 import { resolve, relative, dirname, sep } from 'node:path';
 import { invokeCompiler, compilerConfig, VERSION } from './compiler.mjs';
 import { planDiagnostics, RUNTIME_VERSION } from '../browser/runtime.js';
+import { businessBrowserDiagnostics } from './business-capability.mjs';
 import { domainPack, domainDevelopment } from './domain-pack.mjs';
 import { summarize } from './model-summary.mjs';
 export { summarize } from './model-summary.mjs';
@@ -89,7 +90,7 @@ export class IrProject {
     try {
       const report = await this.compiler('compile', await this.path(sealedRef), target, signal);
       if (report.status !== 'succeeded') return report;
-      const capability = planDiagnostics(report.plan);
+      const capability = [...businessBrowserDiagnostics(report.business, report.plan), ...planDiagnostics(report.plan)];
       if (capability.length) return { status: 'failed', diagnostics: capability, compilerInspection: report.inspection,
         capabilityGap: { layer: 'browser-runtime', runtimeVersion: RUNTIME_VERSION, planVersion: report.plan.plan_version },
         capabilities: domainPack, development: domainDevelopment() };

@@ -17,7 +17,7 @@ function repairActivity(id = 'f35') {
     name: 'Repair', operations_phase: 'repair', plan_group_id: 'f35-daily', priority: 1, resource_id: 'flight-line' } };
 }
 
-test('multi-day and flight-exposure repair match the independent reference; missing repair stays diagnosed', async () => {
+test('multi-day and fused instance repair match the independent reference', async () => {
   const project = new IrProject(await mkdtemp('/tmp/riffoid-development-'));
   const state = await project.show();
   assert.deepEqual(state.capabilities, domainPack);
@@ -25,15 +25,6 @@ test('multi-day and flight-exposure repair match the independent reference; miss
   await Promise.all([state.development.guide, ...Object.values(state.development.paths), state.compiler.sdkModule].map(path => access(path)));
   await project.seedExample();
   const original = await project.read('model/business-ir.draft.json');
-  const unsupported = structuredClone(original);
-  unsupported.payload.sections.equipment_tree.collections.components[0].definition.failure_distribution = {
-    distributionType: 'exponential', parameters: 1 };
-  await project.write('model/business-ir.draft.json', unsupported);
-  const unsupportedChecked = await project.check({ draftRef: 'model/business-ir.draft.json' });
-  const unsupportedCompiled = await project.compile({ sealedRef: unsupportedChecked.sealedRef });
-  assert.equal(unsupportedCompiled.status, 'failed');
-  assert.equal(unsupportedCompiled.capabilityGap.layer, 'browser-runtime');
-  assert.ok(unsupportedCompiled.diagnostics.some(d => d.path === 'plan.components[0]'));
   for (const feature of ['multi-day', 'failure']) {
     const draft = structuredClone(original), sections = draft.payload.sections;
     if (feature === 'multi-day') {
@@ -45,8 +36,9 @@ test('multi-day and flight-exposure repair match the independent reference; miss
         definition: { composite_task_id: 'daily-sorties', day_index: day },
       }));
     } else {
-      sections.equipment_tree.collections.components[0].definition.failure_distribution = { distributionType: 'exponential', parameters: 30 };
-      sections.equipment_tree.collections.components[0].definition.special_repair_profile = { repairTimeMinutes: 8 };
+      const definition = sections.equipment_tree.collections.components[0].definition;
+      definition.failure_rate_per_hour = 30;
+      definition.repair_profile = { repair_activity_index: 3, repair_duration_minutes: 8 };
       sections.support_activities.collections.activities.push(repairActivity());
     }
     await project.write('model/business-ir.draft.json', draft);

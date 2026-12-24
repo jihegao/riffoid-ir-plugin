@@ -1,0 +1,327 @@
+{
+  "version": "aircraft-business-ir/v1",
+  "fingerprint": "c4e7d49d333b210e392d487d95377d3caaa3d3a1bf3903069dc425b5e0e3186f",
+  "payload": {
+    "semantic_profile": "legacy-minute-v1",
+    "source": {
+      "schema_version": "aircraft-support-v1-input-v1",
+      "canonical_sha256": "b6560dee01684276e57c88d0108974d1df1a2b3ff6861f3e01a088733d90ca56"
+    },
+    "sections": {
+      "project_identity": {
+        "properties": {
+          "project_id": "nl-fused-k2-radar",
+          "project_version": "1",
+          "scenario_id": "scenario-1",
+          "source_import_id": "natural-language-1"
+        },
+        "collections": {}
+      },
+      "mission_profile": {
+        "properties": {
+          "profile_id": "b2-profile",
+          "name": "One aircraft, one sortie, redundant radar",
+          "duration_minutes": 60
+        },
+        "collections": {
+          "basic_missions": [
+            {
+              "business_id": "basic-sortie",
+              "source_path": "mission_profile.basic_missions[0]",
+              "definition": {
+                "id": "basic-sortie",
+                "missionId": "basic-sortie",
+                "name": "Failure sortie",
+                "advanceNoticeMinutes": 2,
+                "cancelMinutes": 5,
+                "equipmentQuantity": 1,
+                "equipmentType": "F35",
+                "minRequiredSorties": 1,
+                "successPoint": 0.5,
+                "taskDurationMinutes": 20
+              }
+            }
+          ],
+          "composite_tasks": [
+            {
+              "business_id": "failure-sortie",
+              "source_path": "mission_profile.composite_tasks[0]",
+              "definition": {
+                "id": "failure-sortie",
+                "name": "Failure sortie",
+                "priority": 1,
+                "taskItems": [
+                  {
+                    "id": "sortie-failure",
+                    "basicMissionId": "basic-sortie",
+                    "basicTaskName": "Failure sortie",
+                    "firstWaveTime": "00:20",
+                    "dailyRepeatCount": 1,
+                    "equipmentType": "F35",
+                    "operations_plan_group_id": "f35-daily"
+                  }
+                ]
+              }
+            }
+          ],
+          "mission_calendar": [
+            {
+              "business_id": "mission_profile.mission_calendar[0]",
+              "source_path": "mission_profile.mission_calendar[0]",
+              "definition": {
+                "day_index": 1,
+                "composite_task_id": "failure-sortie"
+              }
+            }
+          ],
+          "mission_phases": [],
+          "airports": []
+        }
+      },
+      "aircraft": {
+        "properties": {
+          "fleet_count": 1,
+          "initial_ready": 1,
+          "models": [
+            "F35"
+          ]
+        },
+        "collections": {
+          "assets": [
+            {
+              "business_id": "F35-01",
+              "source_path": "aircraft.assets[0]",
+              "definition": {
+                "tail_number": "F35-01",
+                "aircraft_type": "F35",
+                "model": "F35",
+                "initial_state": "available"
+              }
+            }
+          ]
+        }
+      },
+      "equipment_tree": {
+        "properties": {
+          "root_component_id": "radar-lru"
+        },
+        "collections": {
+          "components": [
+            {
+              "business_id": "radar-lru",
+              "source_path": "equipment_tree.components[0]",
+              "definition": {
+                "id": "radar-lru",
+                "component_type_id": "radar-lru",
+                "name": "Radar LRU",
+                "aircraft_model": "F35",
+                "quantity": 2,
+                "redundancy": {
+                  "kind": "k_out_of_n",
+                  "k": 1,
+                  "n": 2
+                },
+                "repair_profile": {
+                  "repair_activity_index": 3,
+                  "repair_duration_minutes": 10
+                },
+                "instances": [
+                  {
+                    "instance_id": "radar-a",
+                    "failure_rate_per_hour": 0.5
+                  },
+                  {
+                    "instance_id": "radar-b",
+                    "failure_rate_per_hour": 0.5
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "support_network": {
+        "properties": {},
+        "collections": {
+          "nodes": [
+            {
+              "business_id": "flight-line",
+              "source_path": "support_network.nodes[0]",
+              "definition": {
+                "id": "flight-line",
+                "name": "Flight line",
+                "personnel_capacity": 1,
+                "equipment_capacity": 1,
+                "inventory": {}
+              }
+            }
+          ]
+        }
+      },
+      "support_activities": {
+        "properties": {},
+        "collections": {
+          "activities": [
+            {
+              "business_id": "f35-daily-preflight",
+              "source_path": "support_activities.activities[0]",
+              "definition": {
+                "id": "f35-daily-preflight",
+                "name": "Preflight",
+                "operations_phase": "preflight",
+                "plan_group_id": "f35-daily",
+                "aircraft_model": "F35",
+                "resource_id": "flight-line",
+                "priority": 1,
+                "jobs": [
+                  {
+                    "activityCode": "PRE-1",
+                    "durationMinutes": 3,
+                    "personnel": [
+                      {
+                        "professional": "crew",
+                        "quantity": 1
+                      }
+                    ],
+                    "equipment": [
+                      {
+                        "model": "cart",
+                        "quantity": 1
+                      }
+                    ],
+                    "spare": [],
+                    "predecessors": []
+                  }
+                ]
+              }
+            },
+            {
+              "business_id": "f35-daily-relaunch",
+              "source_path": "support_activities.activities[1]",
+              "definition": {
+                "id": "f35-daily-relaunch",
+                "name": "Relaunch",
+                "operations_phase": "relaunch",
+                "plan_group_id": "f35-daily",
+                "aircraft_model": "F35",
+                "resource_id": "flight-line",
+                "priority": 1,
+                "jobs": []
+              }
+            },
+            {
+              "business_id": "f35-daily-postflight",
+              "source_path": "support_activities.activities[2]",
+              "definition": {
+                "id": "f35-daily-postflight",
+                "name": "Postflight",
+                "operations_phase": "postflight",
+                "plan_group_id": "f35-daily",
+                "aircraft_model": "F35",
+                "resource_id": "flight-line",
+                "priority": 1,
+                "jobs": [
+                  {
+                    "activityCode": "POST-1",
+                    "durationMinutes": 2,
+                    "personnel": [
+                      {
+                        "professional": "crew",
+                        "quantity": 1
+                      }
+                    ],
+                    "equipment": [
+                      {
+                        "model": "cart",
+                        "quantity": 1
+                      }
+                    ],
+                    "spare": [],
+                    "predecessors": []
+                  }
+                ]
+              }
+            },
+            {
+              "business_id": "corrective-radar",
+              "source_path": "support_activities.activities[3]",
+              "definition": {
+                "id": "corrective-radar",
+                "name": "Radar repair",
+                "activity_type": "corrective",
+                "aircraft_model": "F35",
+                "equipment_id": "radar-lru",
+                "resource_id": "flight-line",
+                "priority": 1,
+                "maintenance_methods": [
+                  "non_replacement"
+                ],
+                "replacement_ratio": 0,
+                "jobs": [
+                  {
+                    "activityCode": "REPAIR-1",
+                    "durationMinutes": 3,
+                    "personnel": [
+                      {
+                        "professional": "repair",
+                        "quantity": 1
+                      }
+                    ],
+                    "equipment": [
+                      {
+                        "model": "bench",
+                        "quantity": 1
+                      }
+                    ],
+                    "spare": [],
+                    "predecessors": []
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "time": {
+        "properties": {
+          "duration_minutes": 60,
+          "tick_minutes": 1,
+          "sample_every_minutes": 30,
+          "max_state_frames_single": 2000,
+          "requested_steps": 60
+        },
+        "collections": {}
+      },
+      "monte_carlo": {
+        "properties": {
+          "sample_count": 1,
+          "sweep": {}
+        },
+        "collections": {}
+      },
+      "stop_policy": {
+        "properties": {
+          "schema_version": "stop-policy-v1",
+          "mode": "or",
+          "conditions": [
+            {
+              "type": "duration",
+              "duration_minutes": 60
+            }
+          ],
+          "defaulted": false
+        },
+        "collections": {}
+      },
+      "$root": {
+        "properties": {
+          "schema_version": "aircraft-support-v1-input-v1",
+          "operations_support_policy": "daily-v1",
+          "seed": 0,
+          "disable_visualization_frames": true
+        },
+        "collections": {}
+      }
+    }
+  }
+}

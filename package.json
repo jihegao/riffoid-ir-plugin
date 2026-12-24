@@ -22,6 +22,7 @@
     "adapters",
     "tests",
     "acceptance/b1",
+    "acceptance/fused-k2",
     "docs",
     "README.md"
   ],
@@ -39,7 +40,8 @@
       "./extensions/riffoid-ir/index.js"
     ],
     "skills": [
-      "./skills/riffoid-ir"
+      "./skills/riffoid-ir",
+      "./skills/riffoid-ir-extract"
     ]
   },
   "piWeb": {
