@@ -8,6 +8,12 @@ from pathlib import Path
 
 
 def main():
+    # Business files and the SDK JSON boundary are UTF-8 regardless of the host
+    # locale (Windows consoles default to a legacy code page).
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+    except (AttributeError, ValueError):
+        pass
     from sim_engine_compiler import (
         __version__, ProductError, seal_business, validate_business,
         compile_bundle, inspect_model, load_bundle,
@@ -26,7 +32,7 @@ def main():
                 result[key] = value
             return result
         try:
-            value = json.loads(Path(source).read_text(), object_pairs_hook=no_duplicates,
+            value = json.loads(Path(source).read_text(encoding="utf-8"), object_pairs_hook=no_duplicates,
                                parse_constant=lambda x: (_ for _ in ()).throw(ValueError("invalid number: " + x)))
         except json.JSONDecodeError as error:
             return {"status": "failed", "diagnostics": [{"code": "invalid_json", "stage": "load", "path": source,

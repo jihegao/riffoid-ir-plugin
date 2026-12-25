@@ -22,7 +22,7 @@ B1 是当前已验收的浏览器执行范围，也是保留的回归基线。�
 
 应分别处理以下能力，不应以“不在 B1 范围”结束任务：
 
-- 故障与维修：0.1.0 SDK 会把组件 `failure_distribution` 降为 `failure_rate_per_hour`，关联 `repair` 活动，并生成固定的 `repair_duration_minutes`。浏览器 `aircraft-support-browser/0.3.0` 已按参考运行时执行飞行暴露指数抽样、根节点传播、维修作业和维修后重新抽样。没有维修活动时仍在分发前诊断，不会静默丢弃。
+- 故障与维修：0.1.0 SDK 会把组件 `failure_distribution` 降为 `failure_rate_per_hour`，关联 `repair` 活动，并生成固定的 `repair_duration_minutes`。浏览器 `aircraft-support-browser/0.4.0` 已按参考运行时执行飞行暴露指数抽样、根节点传播、维修作业和维修后重新抽样。没有维修活动时仍在分发前诊断，不会静默丢弃。
 - MTBF：只有用户明确约定指数分布且单位为小时时，故障率才是 `1 / MTBF`。当前时钟只在飞行中递减，不是日历时钟。不能把 Weibull、正态或其他分布写成指数率后声称原分布已执行。
 - MTTR：浏览器只执行 Plan 中的固定 `repairTimeMinutes`，并受维修活动的人员和设备容量约束。随机维修时间尚未实现。
 - 多日任务：SDK 按 `day_index`、`dailyRepeatCount` 和 `intervalHours` 展开任务。浏览器已实现到 10080 分钟，并在日界触发航后保障、重置当日起飞计数。未提供 `intervalHours` 时编译器仍按 24 小时重复。

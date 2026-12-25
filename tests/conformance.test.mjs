@@ -63,12 +63,15 @@ test('serial durations, cancellation and overlapping preparation consume the com
   }
 });
 
-test('capability gaps reject unsupported profiles, failures, transport and unknown phase ordering', async () => {
+test('capability gaps reject unsupported profiles, failures, illegal legacy/fused mix, transport and unknown phase ordering', async () => {
   const project = new IrProject(await mkdtemp('/tmp/riffoid-capability-'));
   const { artifact } = await compile(project, fixture);
   for (const change of [p => { p.semantic_profile = 'event-time-v2'; }, p => p.phases.reverse(),
-    p => { p.components[0].failure_rate_per_hour = 1; }, p => p.supply_routes.push({}),
-    p => { p.missions[0].required_aircraft = 2; }]) {
+    p => { p.components[0].failure_rate_per_hour = 1; },
+    p => { p.component_groups = [{ index: 0, group_id: 'mix' }]; },
+    p => { p.reliability_policy = 'instance-redundancy/v1'; },
+    p => p.supply_routes.push({}),
+    p => { p.missions[0].required_aircraft = 0; }]) {
     const plan = structuredClone(artifact.plan); change(plan);
     assert.ok(planDiagnostics(plan).length);
     assert.throws(() => executePlan(plan), /./);

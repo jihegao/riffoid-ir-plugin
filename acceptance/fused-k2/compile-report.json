@@ -1,0 +1,9 @@
+{
+  "schema_version": "sim-engine-compile/v1",
+  "status": "valid",
+  "bundle_id": "157fee6cb8ed290c9e7c47a993c1173c3c183d4c5794fa9170586ecbce129c43",
+  "plan_fingerprint": "5d59e826605be6768f4b3649678f9174e6ba3410d536c697f834ac7ea8c52c2f",
+  "business_fingerprint": "c4e7d49d333b210e392d487d95377d3caaa3d3a1bf3903069dc425b5e0e3186f",
+  "output": "C:\\Users\\woain\\AppData\\Local\\Temp\\opencode\\nl-fused-k2\\model.simpack",
+  "diagnostics": []
+}
