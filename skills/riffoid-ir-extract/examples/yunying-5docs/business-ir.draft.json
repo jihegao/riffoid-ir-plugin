@@ -1,0 +1,4395 @@
+{
+  "version": "aircraft-business-ir/v2",
+  "contract": {
+    "name": "simlox-2017-business-requirements",
+    "version": "1.0.0"
+  },
+  "objects": {
+    "mission_types": [
+      {
+        "record_id": "record-302defc179c89731bc3c",
+        "source_label": "出动架次任务",
+        "fields": {
+          "mission_type_id": "出动架次任务",
+          "description": "出动架次剖面",
+          "duration": 1.5
+        },
+        "units": {
+          "duration": "小时"
+        },
+        "references": {}
+      },
+      {
+        "record_id": "record-5d0d7c6f8b361a77bfa5",
+        "source_label": "日常作训任务",
+        "fields": {
+          "mission_type_id": "日常作训任务",
+          "description": "日常作训任务",
+          "duration": 2,
+          "duration_distribution_id": "日常作训任务时长分布",
+          "standard_aircraft_count": 1,
+          "minimum_aircraft_count": 1,
+          "advance_notice": 0.5,
+          "success_point": 0.85,
+          "outbound_ratio": 0.2,
+          "return_ratio": 0.2
+        },
+        "units": {
+          "duration": "小时",
+          "standard_aircraft_count": "架",
+          "minimum_aircraft_count": "架",
+          "advance_notice": "小时"
+        },
+        "references": {
+          "duration_distribution_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "TimeDistributions"
+            ],
+            "targets": [
+              {
+                "collection": "time_distribution_components",
+                "record_id": "record-69ab84cf8cd3952a118b"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "mission_equipment_requirements": [
+      {
+        "record_id": "record-7f6abb2eab00f62aa65f",
+        "source_label": "日常作训任务 × 云鹰一型飞机",
+        "fields": {
+          "mission_type_id": "日常作训任务",
+          "system_id": "云鹰一型飞机",
+          "priority": 1,
+          "standard_aircraft_count": 1,
+          "minimum_aircraft_count": 1
+        },
+        "units": {
+          "standard_aircraft_count": "架",
+          "minimum_aircraft_count": "架"
+        },
+        "references": {
+          "mission_type_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "MissionType"
+            ],
+            "targets": [
+              {
+                "collection": "mission_types",
+                "record_id": "record-5d0d7c6f8b361a77bfa5"
+              }
+            ]
+          },
+          "system_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-2df8398decf343afa221"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "record_id": "record-f278fbc726cc8968664a",
+        "source_label": "出动架次任务 × 云鹰一型飞机",
+        "fields": {
+          "mission_type_id": "出动架次任务",
+          "system_id": "云鹰一型飞机",
+          "priority": 1,
+          "standard_aircraft_count": 2,
+          "minimum_aircraft_count": 1
+        },
+        "units": {
+          "standard_aircraft_count": "架",
+          "minimum_aircraft_count": "架"
+        },
+        "references": {
+          "mission_type_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "MissionType"
+            ],
+            "targets": [
+              {
+                "collection": "mission_types",
+                "record_id": "record-302defc179c89731bc3c"
+              }
+            ]
+          },
+          "system_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-2df8398decf343afa221"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "operation_profile_entries": [
+      {
+        "record_id": "record-2a156fe2bf299c296ae8",
+        "source_label": "年度日常作训剖面",
+        "fields": {
+          "profile_id": "年度日常作训剖面",
+          "child_profile_or_mission_id": "日常作训任务",
+          "start_time": 9,
+          "trigger_type": "固定时刻",
+          "trigger_count": 1,
+          "trigger_count_distribution_id": "任务波次数量分布",
+          "trigger_period": 24
+        },
+        "units": {
+          "start_time": "小时",
+          "trigger_count": "次",
+          "trigger_period": "小时"
+        },
+        "references": {
+          "child_profile_or_mission_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "MissionType",
+              "OperationProfile"
+            ],
+            "targets": [
+              {
+                "collection": "mission_types",
+                "record_id": "record-5d0d7c6f8b361a77bfa5"
+              }
+            ]
+          },
+          "trigger_count_distribution_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "TimeDistributions"
+            ],
+            "targets": [
+              {
+                "collection": "time_distribution_components",
+                "record_id": "record-6ccaf12c3b11b9716002"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "operations_assignments": [
+      {
+        "record_id": "record-65e79e558b556eee66ad",
+        "source_label": "东岭机场第一飞行大队 × 年度日常作训剖面",
+        "fields": {
+          "unit_or_station_id": "东岭机场第一飞行大队",
+          "profile_id": "年度日常作训剖面"
+        },
+        "units": {},
+        "references": {
+          "unit_or_station_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Station",
+              "Unit"
+            ],
+            "targets": [
+              {
+                "collection": "units",
+                "record_id": "record-16bb234393f22c8e6dc3"
+              }
+            ]
+          },
+          "profile_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "OperationProfile"
+            ],
+            "targets": [
+              {
+                "collection": "operation_profile_entries",
+                "record_id": "record-2a156fe2bf299c296ae8"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "units": [
+      {
+        "record_id": "record-16bb234393f22c8e6dc3",
+        "source_label": "东岭机场第一飞行大队",
+        "fields": {
+          "unit_id": "东岭机场第一飞行大队",
+          "description": "东岭机场第一飞行大队",
+          "station_id": "东岭机场基层保障站"
+        },
+        "units": {},
+        "references": {
+          "station_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Station"
+            ],
+            "targets": [
+              {
+                "collection": "stations",
+                "record_id": "record-be07f92e2da9803cb28c"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "systems": [
+      {
+        "record_id": "record-2df8398decf343afa221",
+        "source_label": "云鹰一型飞机",
+        "fields": {
+          "system_id": "云鹰一型飞机",
+          "description": "云鹰一型现役飞机",
+          "failure_rate": 2500,
+          "operating_basis": "飞行小时",
+          "system_group_id": "云鹰一型飞机系统组",
+          "base_system_id": "云鹰一型基础平台",
+          "configuration_base_system_id": "云鹰一型标准配置平台"
+        },
+        "units": {
+          "failure_rate": "每百万飞行小时"
+        },
+        "references": {
+          "base_system_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-4721ac5ccf42fd73c456"
+              }
+            ]
+          },
+          "configuration_base_system_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-ee8cc6a98c4adc26009a"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "record_id": "record-46a7317f18c0d5d379c3",
+        "source_label": "供电系统",
+        "fields": {
+          "system_id": "供电系统",
+          "description": "供电系统",
+          "failure_rate": 600,
+          "operating_basis": "飞行小时",
+          "system_group_id": "云鹰一型飞机系统组",
+          "base_system_id": "云鹰一型基础平台",
+          "configuration_base_system_id": "云鹰一型标准配置平台"
+        },
+        "units": {
+          "failure_rate": "每百万飞行小时"
+        },
+        "references": {
+          "base_system_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-4721ac5ccf42fd73c456"
+              }
+            ]
+          },
+          "configuration_base_system_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-ee8cc6a98c4adc26009a"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "record_id": "record-4721ac5ccf42fd73c456",
+        "source_label": "云鹰一型基础平台",
+        "fields": {
+          "system_id": "云鹰一型基础平台",
+          "description": "云鹰一型基础型平台",
+          "failure_rate": 2400,
+          "operating_basis": "飞行小时",
+          "system_group_id": "云鹰一型飞机系统组",
+          "base_system_id": "云鹰一型基础平台",
+          "configuration_base_system_id": "云鹰一型标准配置平台"
+        },
+        "units": {
+          "failure_rate": "每百万飞行小时"
+        },
+        "references": {
+          "base_system_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-4721ac5ccf42fd73c456"
+              }
+            ]
+          },
+          "configuration_base_system_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-ee8cc6a98c4adc26009a"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "record_id": "record-b45749a7b0d065382757",
+        "source_label": "其他系统",
+        "fields": {
+          "system_id": "其他系统",
+          "description": "其他综合分系统",
+          "failure_rate": 700,
+          "operating_basis": "飞行小时",
+          "system_group_id": "云鹰一型飞机系统组",
+          "base_system_id": "云鹰一型基础平台",
+          "configuration_base_system_id": "云鹰一型标准配置平台"
+        },
+        "units": {
+          "failure_rate": "每百万飞行小时"
+        },
+        "references": {
+          "base_system_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-4721ac5ccf42fd73c456"
+              }
+            ]
+          },
+          "configuration_base_system_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-ee8cc6a98c4adc26009a"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "record_id": "record-ea4d4e1b2a4c98b43cdf",
+        "source_label": "环境控制与热管理系统",
+        "fields": {
+          "system_id": "环境控制与热管理系统",
+          "description": "环境控制与热管理分系统",
+          "failure_rate": 500,
+          "operating_basis": "飞行小时",
+          "system_group_id": "云鹰一型飞机系统组",
+          "base_system_id": "云鹰一型基础平台",
+          "configuration_base_system_id": "云鹰一型标准配置平台"
+        },
+        "units": {
+          "failure_rate": "每百万飞行小时"
+        },
+        "references": {
+          "base_system_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-4721ac5ccf42fd73c456"
+              }
+            ]
+          },
+          "configuration_base_system_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-ee8cc6a98c4adc26009a"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "record_id": "record-ee8cc6a98c4adc26009a",
+        "source_label": "云鹰一型标准配置平台",
+        "fields": {
+          "system_id": "云鹰一型标准配置平台",
+          "description": "云鹰一型标准配置型",
+          "failure_rate": 2450,
+          "operating_basis": "飞行小时",
+          "system_group_id": "云鹰一型飞机系统组",
+          "base_system_id": "云鹰一型基础平台",
+          "configuration_base_system_id": "云鹰一型标准配置平台"
+        },
+        "units": {
+          "failure_rate": "每百万飞行小时"
+        },
+        "references": {
+          "base_system_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-4721ac5ccf42fd73c456"
+              }
+            ]
+          },
+          "configuration_base_system_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-ee8cc6a98c4adc26009a"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "record_id": "record-f4be20c26acd1e3f7f4a",
+        "source_label": "液压气动刹车系统",
+        "fields": {
+          "system_id": "液压气动刹车系统",
+          "description": "液压气动刹车分系统",
+          "failure_rate": 700,
+          "operating_basis": "飞行小时",
+          "system_group_id": "云鹰一型飞机系统组",
+          "base_system_id": "云鹰一型基础平台",
+          "configuration_base_system_id": "云鹰一型标准配置平台"
+        },
+        "units": {
+          "failure_rate": "每百万飞行小时"
+        },
+        "references": {
+          "base_system_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-4721ac5ccf42fd73c456"
+              }
+            ]
+          },
+          "configuration_base_system_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-ee8cc6a98c4adc26009a"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "system_deployments": [
+      {
+        "record_id": "record-ff86e48ac1a742423500",
+        "source_label": "云鹰一型飞机 @ 东岭机场第一飞行大队",
+        "fields": {
+          "system_id": "云鹰一型飞机",
+          "unit_or_station_id": "东岭机场第一飞行大队",
+          "quantity_per_location": 24,
+          "utilization_rate": 0.15,
+          "prelife_id": "云鹰机队初始寿命方案"
+        },
+        "units": {
+          "quantity_per_location": "架",
+          "utilization_rate": "1/小时"
+        },
+        "references": {
+          "system_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-2df8398decf343afa221"
+              }
+            ]
+          },
+          "unit_or_station_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Station",
+              "Unit"
+            ],
+            "targets": [
+              {
+                "collection": "units",
+                "record_id": "record-16bb234393f22c8e6dc3"
+              }
+            ]
+          },
+          "prelife_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Prelife"
+            ],
+            "targets": [
+              {
+                "collection": "prelife_profiles",
+                "record_id": "record-d4165dae3122d58d1233"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "prelife_profiles": [
+      {
+        "record_id": "record-d4165dae3122d58d1233",
+        "source_label": "云鹰机队初始寿命方案",
+        "fields": {
+          "prelife_id": "云鹰机队初始寿命方案",
+          "description": "云鹰一型飞机机队初始寿命方案",
+          "materiel_id": "云鹰一型飞机"
+        },
+        "units": {},
+        "references": {
+          "materiel_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Item",
+              "MaterielPosition",
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-2df8398decf343afa221"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "prelife_entries": [
+      {
+        "record_id": "record-23e12f90570b4724d8bf",
+        "source_label": "云鹰机队初始寿命方案 × 第一组飞机初始寿命记录",
+        "fields": {
+          "prelife_id": "云鹰机队初始寿命方案",
+          "individual_id": "第一组飞机初始寿命记录",
+          "quantity": 24,
+          "initial_usage": 120,
+          "minimum_initial_usage": 80,
+          "operating_basis": "飞行小时",
+          "distribution_type": "固定"
+        },
+        "units": {
+          "quantity": "架",
+          "initial_usage": "飞行小时",
+          "minimum_initial_usage": "飞行小时"
+        },
+        "references": {
+          "prelife_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Prelife"
+            ],
+            "targets": [
+              {
+                "collection": "prelife_profiles",
+                "record_id": "record-d4165dae3122d58d1233"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "items": [
+      {
+        "record_id": "record-5e70958287c84440ef24",
+        "source_label": "其他系统综合件",
+        "fields": {
+          "item_id": "其他系统综合件",
+          "description": "其他系统综合件",
+          "item_type": "现场可更换件",
+          "item_group_id": "其他系统物项组",
+          "application_factor": 1.0
+        },
+        "units": {},
+        "references": {}
+      },
+      {
+        "record_id": "record-744e08d1d3c9ba3d80ea",
+        "source_label": "电气负载管理中心",
+        "fields": {
+          "item_id": "电气负载管理中心",
+          "description": "电气负载管理中心",
+          "item_type": "现场可更换件",
+          "item_group_id": "航空电子物项组",
+          "failure_rate": 1.5,
+          "operating_basis": "飞行小时",
+          "application_factor": 1.0
+        },
+        "units": {
+          "failure_rate": "每百万飞行小时"
+        },
+        "references": {}
+      },
+      {
+        "record_id": "record-ce0a1395b58815a12977",
+        "source_label": "高温泵控制器",
+        "fields": {
+          "item_id": "高温泵控制器",
+          "description": "高温泵控制器",
+          "item_type": "现场可更换件",
+          "item_group_id": "环境控制物项组",
+          "application_factor": 1.0
+        },
+        "units": {},
+        "references": {}
+      },
+      {
+        "record_id": "record-eb1c2c514d9efa790891",
+        "source_label": "液压柱塞泵",
+        "fields": {
+          "item_id": "液压柱塞泵",
+          "description": "液压柱塞泵",
+          "item_type": "现场可更换件",
+          "item_group_id": "液压系统物项组",
+          "application_factor": 1.0
+        },
+        "units": {},
+        "references": {}
+      }
+    ],
+    "item_installations": [
+      {
+        "record_id": "record-4d4fc12c34180f7ca245",
+        "source_label": "高温泵控制器 @ 环境控制与热管理系统",
+        "fields": {
+          "item_id": "高温泵控制器",
+          "parent_materiel_id": "环境控制与热管理系统",
+          "quantity_per_parent": 1,
+          "environment_factor": 1.0,
+          "no_fault_found_factor": 0.05,
+          "no_fault_found_turnaround": 0.5
+        },
+        "units": {
+          "quantity_per_parent": "件",
+          "no_fault_found_turnaround": "小时"
+        },
+        "references": {
+          "item_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Item"
+            ],
+            "targets": [
+              {
+                "collection": "items",
+                "record_id": "record-ce0a1395b58815a12977"
+              }
+            ]
+          },
+          "parent_materiel_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Item",
+              "MaterielPosition",
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-ea4d4e1b2a4c98b43cdf"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "record_id": "record-57cdf7ed9640e68373e5",
+        "source_label": "液压柱塞泵 @ 液压气动刹车系统",
+        "fields": {
+          "item_id": "液压柱塞泵",
+          "parent_materiel_id": "液压气动刹车系统",
+          "quantity_per_parent": 4,
+          "environment_factor": 1.0,
+          "no_fault_found_factor": 0.05,
+          "no_fault_found_turnaround": 0.5
+        },
+        "units": {
+          "quantity_per_parent": "件",
+          "no_fault_found_turnaround": "小时"
+        },
+        "references": {
+          "item_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Item"
+            ],
+            "targets": [
+              {
+                "collection": "items",
+                "record_id": "record-eb1c2c514d9efa790891"
+              }
+            ]
+          },
+          "parent_materiel_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Item",
+              "MaterielPosition",
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-f4be20c26acd1e3f7f4a"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "record_id": "record-779e1a6ea540484fd0e3",
+        "source_label": "其他系统综合件 @ 其他系统",
+        "fields": {
+          "item_id": "其他系统综合件",
+          "parent_materiel_id": "其他系统",
+          "quantity_per_parent": 1,
+          "environment_factor": 1.0,
+          "no_fault_found_factor": 0.05,
+          "no_fault_found_turnaround": 0.5
+        },
+        "units": {
+          "quantity_per_parent": "件",
+          "no_fault_found_turnaround": "小时"
+        },
+        "references": {
+          "item_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Item"
+            ],
+            "targets": [
+              {
+                "collection": "items",
+                "record_id": "record-5e70958287c84440ef24"
+              }
+            ]
+          },
+          "parent_materiel_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Item",
+              "MaterielPosition",
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-b45749a7b0d065382757"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "record_id": "record-81d7a5243f8020f013a8",
+        "source_label": "电气负载管理中心 @ 供电系统",
+        "fields": {
+          "item_id": "电气负载管理中心",
+          "parent_materiel_id": "供电系统",
+          "quantity_per_parent": 4,
+          "environment_factor": 1.0,
+          "no_fault_found_factor": 0.05,
+          "no_fault_found_turnaround": 0.5
+        },
+        "units": {
+          "quantity_per_parent": "件",
+          "no_fault_found_turnaround": "小时"
+        },
+        "references": {
+          "item_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Item"
+            ],
+            "targets": [
+              {
+                "collection": "items",
+                "record_id": "record-744e08d1d3c9ba3d80ea"
+              }
+            ]
+          },
+          "parent_materiel_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Item",
+              "MaterielPosition",
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-46a7317f18c0d5d379c3"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "system_compositions": [
+      {
+        "record_id": "record-024aa8cbf75be8da2a14",
+        "source_label": "供电系统 → 云鹰一型飞机",
+        "fields": {
+          "child_system_id": "供电系统",
+          "parent_system_id": "云鹰一型飞机",
+          "quantity_per_parent": 1
+        },
+        "units": {
+          "quantity_per_parent": "套"
+        },
+        "references": {
+          "child_system_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-46a7317f18c0d5d379c3"
+              }
+            ]
+          },
+          "parent_system_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-2df8398decf343afa221"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "record_id": "record-1016d9fc5daff5995924",
+        "source_label": "其他系统 → 云鹰一型飞机",
+        "fields": {
+          "child_system_id": "其他系统",
+          "parent_system_id": "云鹰一型飞机",
+          "quantity_per_parent": 1
+        },
+        "units": {
+          "quantity_per_parent": "套"
+        },
+        "references": {
+          "child_system_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-b45749a7b0d065382757"
+              }
+            ]
+          },
+          "parent_system_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-2df8398decf343afa221"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "record_id": "record-81041f68e6a3bddbdf55",
+        "source_label": "液压气动刹车系统 → 云鹰一型飞机",
+        "fields": {
+          "child_system_id": "液压气动刹车系统",
+          "parent_system_id": "云鹰一型飞机",
+          "quantity_per_parent": 1
+        },
+        "units": {
+          "quantity_per_parent": "套"
+        },
+        "references": {
+          "child_system_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-f4be20c26acd1e3f7f4a"
+              }
+            ]
+          },
+          "parent_system_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-2df8398decf343afa221"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "record_id": "record-bc62cff4375526451816",
+        "source_label": "环境控制与热管理系统 → 云鹰一型飞机",
+        "fields": {
+          "child_system_id": "环境控制与热管理系统",
+          "parent_system_id": "云鹰一型飞机",
+          "quantity_per_parent": 1
+        },
+        "units": {
+          "quantity_per_parent": "套"
+        },
+        "references": {
+          "child_system_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-ea4d4e1b2a4c98b43cdf"
+              }
+            ]
+          },
+          "parent_system_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-2df8398decf343afa221"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "materiel_positions": [
+      {
+        "record_id": "record-8dcf580b350f465228f8",
+        "source_label": "机头前设备舱供电安装位",
+        "fields": {
+          "position_id": "机头前设备舱供电安装位",
+          "description": "机头前设备舱供电安装位"
+        },
+        "units": {},
+        "references": {}
+      }
+    ],
+    "materiel_compositions": [
+      {
+        "record_id": "record-6f7fad1c33cbd12af077",
+        "source_label": "机头前设备舱供电安装位 → 云鹰一型飞机",
+        "fields": {
+          "child_materiel_or_position_id": "机头前设备舱供电安装位",
+          "parent_materiel_or_position_id": "云鹰一型飞机",
+          "quantity_per_parent": 1
+        },
+        "units": {
+          "quantity_per_parent": "处"
+        },
+        "references": {
+          "child_materiel_or_position_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Item",
+              "MaterielPosition",
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "materiel_positions",
+                "record_id": "record-8dcf580b350f465228f8"
+              }
+            ]
+          },
+          "parent_materiel_or_position_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Item",
+              "MaterielPosition",
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-2df8398decf343afa221"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "item_failure_rates": [
+      {
+        "record_id": "record-4b7230125bf679cd6f8b",
+        "source_label": "电气负载管理中心 @ 飞行小时",
+        "fields": {
+          "item_id": "电气负载管理中心",
+          "operating_basis": "飞行小时",
+          "failure_rate": 1.5
+        },
+        "units": {
+          "failure_rate": "每百万飞行小时"
+        },
+        "references": {
+          "item_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Item"
+            ],
+            "targets": [
+              {
+                "collection": "items",
+                "record_id": "record-744e08d1d3c9ba3d80ea"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "system_failure_rates": [
+      {
+        "record_id": "record-02f2a21d651754395393",
+        "source_label": "其他系统 @ 飞行小时",
+        "fields": {
+          "system_id": "其他系统",
+          "operating_basis": "飞行小时",
+          "failure_rate": 700
+        },
+        "units": {
+          "failure_rate": "每百万飞行小时"
+        },
+        "references": {
+          "system_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-b45749a7b0d065382757"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "record_id": "record-0b82da58c4ab032a68a1",
+        "source_label": "供电系统 @ 飞行小时",
+        "fields": {
+          "system_id": "供电系统",
+          "operating_basis": "飞行小时",
+          "failure_rate": 600
+        },
+        "units": {
+          "failure_rate": "每百万飞行小时"
+        },
+        "references": {
+          "system_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-46a7317f18c0d5d379c3"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "record_id": "record-2e6c75f5583d781229f5",
+        "source_label": "云鹰一型基础平台 @ 飞行小时",
+        "fields": {
+          "system_id": "云鹰一型基础平台",
+          "operating_basis": "飞行小时",
+          "failure_rate": 2400
+        },
+        "units": {
+          "failure_rate": "每百万飞行小时"
+        },
+        "references": {
+          "system_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-4721ac5ccf42fd73c456"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "record_id": "record-61ae7fdd18efd3b6bc0b",
+        "source_label": "环境控制与热管理系统 @ 飞行小时",
+        "fields": {
+          "system_id": "环境控制与热管理系统",
+          "operating_basis": "飞行小时",
+          "failure_rate": 500
+        },
+        "units": {
+          "failure_rate": "每百万飞行小时"
+        },
+        "references": {
+          "system_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-ea4d4e1b2a4c98b43cdf"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "record_id": "record-a3ced8fe9a6f1a39f1ad",
+        "source_label": "云鹰一型标准配置平台 @ 飞行小时",
+        "fields": {
+          "system_id": "云鹰一型标准配置平台",
+          "operating_basis": "飞行小时",
+          "failure_rate": 2450
+        },
+        "units": {
+          "failure_rate": "每百万飞行小时"
+        },
+        "references": {
+          "system_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-ee8cc6a98c4adc26009a"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "record_id": "record-cfd738b0df31e707a658",
+        "source_label": "云鹰一型飞机 @ 飞行小时",
+        "fields": {
+          "system_id": "云鹰一型飞机",
+          "operating_basis": "飞行小时",
+          "failure_rate": 2500
+        },
+        "units": {
+          "failure_rate": "每百万飞行小时"
+        },
+        "references": {
+          "system_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-2df8398decf343afa221"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "record_id": "record-d731f1dceb8e49c7840b",
+        "source_label": "液压气动刹车系统 @ 飞行小时",
+        "fields": {
+          "system_id": "液压气动刹车系统",
+          "operating_basis": "飞行小时",
+          "failure_rate": 700
+        },
+        "units": {
+          "failure_rate": "每百万飞行小时"
+        },
+        "references": {
+          "system_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-f4be20c26acd1e3f7f4a"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "failure_modes": [
+      {
+        "record_id": "record-7177f1a15a05c9d672e6",
+        "source_label": "电气负载管理中心供电通道失效",
+        "fields": {
+          "failure_mode_id": "电气负载管理中心供电通道失效",
+          "description": "电气负载管理中心供电通道失效",
+          "materiel_id": "电气负载管理中心",
+          "frequency": 1.2,
+          "operating_basis": "飞行小时",
+          "criticality_factor": 0.9
+        },
+        "units": {
+          "frequency": "每百万飞行小时"
+        },
+        "references": {
+          "materiel_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Item",
+              "MaterielPosition",
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "items",
+                "record_id": "record-744e08d1d3c9ba3d80ea"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "failure_mode_frequencies": [
+      {
+        "record_id": "record-133a0e26a1322ac4b828",
+        "source_label": "电气负载管理中心供电通道失效 @ 飞行小时",
+        "fields": {
+          "failure_mode_id": "电气负载管理中心供电通道失效",
+          "operating_basis": "飞行小时",
+          "frequency": 1.2
+        },
+        "units": {
+          "frequency": "每百万飞行小时"
+        },
+        "references": {
+          "failure_mode_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "FailureMode"
+            ],
+            "targets": [
+              {
+                "collection": "failure_modes",
+                "record_id": "record-7177f1a15a05c9d672e6"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "series_blocks": [
+      {
+        "record_id": "record-6d68f47017b91bfc7111",
+        "source_label": "云鹰飞机主串联可靠性框图",
+        "fields": {
+          "block_id": "云鹰飞机主串联可靠性框图",
+          "description": "云鹰一型整机主串联框图"
+        },
+        "units": {},
+        "references": {}
+      }
+    ],
+    "series_block_components": [
+      {
+        "record_id": "record-64e89e2cdb9f20bd3a29",
+        "source_label": "云鹰飞机主串联可靠性框图 × 电气负载管理中心并联冗余框图",
+        "fields": {
+          "parent_block_id": "云鹰飞机主串联可靠性框图",
+          "child_materiel_or_block_id": "电气负载管理中心并联冗余框图",
+          "operating_mode_id": "正常工作模式",
+          "quantity_per_block": 1
+        },
+        "units": {
+          "quantity_per_block": "个"
+        },
+        "references": {
+          "parent_block_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "RBDSeries"
+            ],
+            "targets": [
+              {
+                "collection": "series_blocks",
+                "record_id": "record-6d68f47017b91bfc7111"
+              }
+            ]
+          },
+          "child_materiel_or_block_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Item",
+              "MaterielPosition",
+              "RBDParallel",
+              "RBDSeries",
+              "RBDTree",
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "parallel_blocks",
+                "record_id": "record-8a7fa117e8b495da7f1e"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "parallel_blocks": [
+      {
+        "record_id": "record-8a7fa117e8b495da7f1e",
+        "source_label": "电气负载管理中心并联冗余框图",
+        "fields": {
+          "block_id": "电气负载管理中心并联冗余框图",
+          "description": "电气负载管理中心3/4并联冗余块",
+          "required_child_count": 3,
+          "operating_child_count": 4,
+          "switchover_time": 0.05,
+          "online_maintenance": "不允许"
+        },
+        "units": {
+          "required_child_count": "个",
+          "operating_child_count": "个",
+          "switchover_time": "小时"
+        },
+        "references": {}
+      }
+    ],
+    "parallel_block_components": [
+      {
+        "record_id": "record-05303f162afbc166b4db",
+        "source_label": "电气负载管理中心并联冗余框图 × 电气负载管理中心",
+        "fields": {
+          "parent_block_id": "电气负载管理中心并联冗余框图",
+          "child_materiel_or_block_id": "电气负载管理中心",
+          "operating_mode_id": "正常工作模式",
+          "quantity_per_block": 4,
+          "priority": 1
+        },
+        "units": {
+          "quantity_per_block": "件"
+        },
+        "references": {
+          "parent_block_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "RBDParallel"
+            ],
+            "targets": [
+              {
+                "collection": "parallel_blocks",
+                "record_id": "record-8a7fa117e8b495da7f1e"
+              }
+            ]
+          },
+          "child_materiel_or_block_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Item",
+              "MaterielPosition",
+              "RBDParallel",
+              "RBDSeries",
+              "RBDTree",
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "items",
+                "record_id": "record-744e08d1d3c9ba3d80ea"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "reliability_trees": [
+      {
+        "record_id": "record-21b40b07fd7d04677ab7",
+        "source_label": "云鹰飞机可靠性逻辑树",
+        "fields": {
+          "tree_block_id": "云鹰飞机可靠性逻辑树",
+          "description": "云鹰一型整机可靠性逻辑树",
+          "required_child_count": 1
+        },
+        "units": {
+          "required_child_count": "个"
+        },
+        "references": {}
+      }
+    ],
+    "reliability_tree_components": [
+      {
+        "record_id": "record-0cb081e7e7680c729c98",
+        "source_label": "云鹰飞机可靠性逻辑树 × 云鹰飞机主串联可靠性框图",
+        "fields": {
+          "tree_block_id": "云鹰飞机可靠性逻辑树",
+          "parent_block_id": "云鹰飞机可靠性逻辑树",
+          "child_block_id": "云鹰飞机主串联可靠性框图",
+          "quantity_per_parent": 1
+        },
+        "units": {
+          "quantity_per_parent": "个"
+        },
+        "references": {
+          "tree_block_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "RBDTree"
+            ],
+            "targets": [
+              {
+                "collection": "reliability_trees",
+                "record_id": "record-21b40b07fd7d04677ab7"
+              }
+            ]
+          },
+          "parent_block_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "RBDParallel",
+              "RBDSeries",
+              "RBDTree"
+            ],
+            "targets": [
+              {
+                "collection": "reliability_trees",
+                "record_id": "record-21b40b07fd7d04677ab7"
+              }
+            ]
+          },
+          "child_block_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "RBDParallel",
+              "RBDSeries",
+              "RBDTree"
+            ],
+            "targets": [
+              {
+                "collection": "series_blocks",
+                "record_id": "record-6d68f47017b91bfc7111"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "redundancy_definitions": [
+      {
+        "record_id": "record-4f2364569167f63eabb5",
+        "source_label": "电气负载管理中心四通道冗余链接",
+        "fields": {
+          "redundancy_link_id": "电气负载管理中心四通道冗余链接",
+          "system_id": "云鹰一型飞机",
+          "link_count": 4,
+          "required_link_count": 3,
+          "active_passive_mode": "主动冗余",
+          "switchover_time": 0.05
+        },
+        "units": {
+          "link_count": "条",
+          "required_link_count": "条",
+          "switchover_time": "小时"
+        },
+        "references": {
+          "system_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-2df8398decf343afa221"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "redundancy_link_items": [
+      {
+        "record_id": "record-f964c24820cff31a776f",
+        "source_label": "电气负载管理中心四通道冗余链接 × 电气负载管理中心",
+        "fields": {
+          "redundancy_link_id": "电气负载管理中心四通道冗余链接",
+          "item_id": "电气负载管理中心",
+          "quantity_per_link": 1
+        },
+        "units": {
+          "quantity_per_link": "件"
+        },
+        "references": {
+          "redundancy_link_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Redundancy"
+            ],
+            "targets": [
+              {
+                "collection": "redundancy_definitions",
+                "record_id": "record-4f2364569167f63eabb5"
+              }
+            ]
+          },
+          "item_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Item"
+            ],
+            "targets": [
+              {
+                "collection": "items",
+                "record_id": "record-744e08d1d3c9ba3d80ea"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "mission_preparations": [
+      {
+        "record_id": "record-e7b54c0228fe839dc63d",
+        "source_label": "日常作训任务 × 云鹰一型飞机 @ 东岭机场基层保障站",
+        "fields": {
+          "mission_type_id": "日常作训任务",
+          "system_id": "云鹰一型飞机",
+          "station_id": "东岭机场基层保障站",
+          "duration": 0.5,
+          "task_id": "飞行前准备保障作业",
+          "duration_distribution_id": "飞行前准备时长分布"
+        },
+        "units": {
+          "duration": "小时"
+        },
+        "references": {
+          "mission_type_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "MissionType"
+            ],
+            "targets": [
+              {
+                "collection": "mission_types",
+                "record_id": "record-5d0d7c6f8b361a77bfa5"
+              }
+            ]
+          },
+          "system_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-2df8398decf343afa221"
+              }
+            ]
+          },
+          "station_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Station"
+            ],
+            "targets": [
+              {
+                "collection": "stations",
+                "record_id": "record-be07f92e2da9803cb28c"
+              }
+            ]
+          },
+          "task_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Tasks"
+            ],
+            "targets": [
+              {
+                "collection": "tasks",
+                "record_id": "record-4ce589e99063222a2132"
+              }
+            ]
+          },
+          "duration_distribution_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "TimeDistributions"
+            ],
+            "targets": [
+              {
+                "collection": "time_distribution_components",
+                "record_id": "record-dc3d45e06f2569e5a92a"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "mission_turnarounds": [
+      {
+        "record_id": "record-239f802e382ce736e87c",
+        "source_label": "日常作训任务 × 云鹰一型飞机 @ 东岭机场基层保障站",
+        "fields": {
+          "mission_type_id": "日常作训任务",
+          "system_id": "云鹰一型飞机",
+          "station_id": "东岭机场基层保障站",
+          "duration": 0.75,
+          "task_id": "再次出动与飞行后周转作业",
+          "duration_distribution_id": "任务后周转时长分布"
+        },
+        "units": {
+          "duration": "小时"
+        },
+        "references": {
+          "mission_type_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "MissionType"
+            ],
+            "targets": [
+              {
+                "collection": "mission_types",
+                "record_id": "record-5d0d7c6f8b361a77bfa5"
+              }
+            ]
+          },
+          "system_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-2df8398decf343afa221"
+              }
+            ]
+          },
+          "station_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Station"
+            ],
+            "targets": [
+              {
+                "collection": "stations",
+                "record_id": "record-be07f92e2da9803cb28c"
+              }
+            ]
+          },
+          "task_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Tasks"
+            ],
+            "targets": [
+              {
+                "collection": "tasks",
+                "record_id": "record-e48e51fd37d1e3d21654"
+              }
+            ]
+          },
+          "duration_distribution_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "TimeDistributions"
+            ],
+            "targets": [
+              {
+                "collection": "time_distribution_components",
+                "record_id": "record-d666d5485152375b7092"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "system_repairs": [
+      {
+        "record_id": "record-d0e419b2b1bc70d4ead1",
+        "source_label": "云鹰一型飞机 @ 东岭机场基层保障站",
+        "fields": {
+          "system_or_group_id": "云鹰一型飞机",
+          "station_or_group_id": "东岭机场基层保障站",
+          "direct_repair_turnaround": 2,
+          "child_replacement_turnaround": 1.5,
+          "direct_repair_task_id": "整机直接排故修理作业",
+          "child_replacement_task_id": "整机更换子件排故作业",
+          "direct_repair_distribution_id": "整机直接修理时长分布",
+          "child_replacement_distribution_id": "整机更换子件时长分布"
+        },
+        "units": {
+          "direct_repair_turnaround": "小时",
+          "child_replacement_turnaround": "小时"
+        },
+        "references": {
+          "system_or_group_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-2df8398decf343afa221"
+              }
+            ]
+          },
+          "station_or_group_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Station"
+            ],
+            "targets": [
+              {
+                "collection": "stations",
+                "record_id": "record-be07f92e2da9803cb28c"
+              }
+            ]
+          },
+          "direct_repair_task_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Tasks"
+            ],
+            "targets": [
+              {
+                "collection": "tasks",
+                "record_id": "record-573e534682939972083d"
+              }
+            ]
+          },
+          "child_replacement_task_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Tasks"
+            ],
+            "targets": [
+              {
+                "collection": "tasks",
+                "record_id": "record-4f4b34a2f54c15f5684e"
+              }
+            ]
+          },
+          "direct_repair_distribution_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "TimeDistributions"
+            ],
+            "targets": [
+              {
+                "collection": "time_distribution_components",
+                "record_id": "record-e7852e6b946400758d9a"
+              }
+            ]
+          },
+          "child_replacement_distribution_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "TimeDistributions"
+            ],
+            "targets": [
+              {
+                "collection": "time_distribution_components",
+                "record_id": "record-74987e0b889df36b33d2"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "item_repairs": [
+      {
+        "record_id": "record-12dc2cbf900955466f33",
+        "source_label": "电气负载管理中心 @ 东岭机场基层保障站",
+        "fields": {
+          "item_or_group_id": "电气负载管理中心",
+          "station_group_or_variant_id": "东岭机场基层保障站",
+          "direct_repair_turnaround": 1.2,
+          "child_replacement_turnaround": 0.8,
+          "direct_repair_task_id": "成品件直接修理作业",
+          "child_replacement_task_id": "成品件更换修理作业",
+          "direct_repair_distribution_id": "成品件直接修理时长分布",
+          "child_replacement_distribution_id": "成品件更换子件时长分布"
+        },
+        "units": {
+          "direct_repair_turnaround": "小时",
+          "child_replacement_turnaround": "小时"
+        },
+        "references": {
+          "item_or_group_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Item"
+            ],
+            "targets": [
+              {
+                "collection": "items",
+                "record_id": "record-744e08d1d3c9ba3d80ea"
+              }
+            ]
+          },
+          "station_group_or_variant_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Station",
+              "StationVariant"
+            ],
+            "targets": [
+              {
+                "collection": "stations",
+                "record_id": "record-be07f92e2da9803cb28c"
+              }
+            ]
+          },
+          "direct_repair_task_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Tasks"
+            ],
+            "targets": [
+              {
+                "collection": "tasks",
+                "record_id": "record-78935aab7b0702b18148"
+              }
+            ]
+          },
+          "child_replacement_task_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Tasks"
+            ],
+            "targets": [
+              {
+                "collection": "tasks",
+                "record_id": "record-7328d1d5f83b31df5486"
+              }
+            ]
+          },
+          "direct_repair_distribution_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "TimeDistributions"
+            ],
+            "targets": [
+              {
+                "collection": "time_distribution_components",
+                "record_id": "record-b83c1968973c170eea04"
+              }
+            ]
+          },
+          "child_replacement_distribution_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "TimeDistributions"
+            ],
+            "targets": [
+              {
+                "collection": "time_distribution_components",
+                "record_id": "record-8c7032aca1ec4f879db6"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "corrective_maintenance_rules": [
+      {
+        "record_id": "record-3a67de4d173a5f1f2b50",
+        "source_label": "电气负载管理中心供电通道失效 × 电气负载管理中心 @ 东岭机场基层保障站",
+        "fields": {
+          "failure_mode_or_wildcard_id": "电气负载管理中心供电通道失效",
+          "system_or_item_id": "电气负载管理中心",
+          "station_group_or_variant_id": "东岭机场基层保障站",
+          "turnaround": 1.2,
+          "task_id": "成品件更换修理作业",
+          "duration_distribution_id": "成品件直接修理时长分布"
+        },
+        "units": {
+          "turnaround": "小时"
+        },
+        "references": {
+          "failure_mode_or_wildcard_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "FailureMode"
+            ],
+            "targets": [
+              {
+                "collection": "failure_modes",
+                "record_id": "record-7177f1a15a05c9d672e6"
+              }
+            ]
+          },
+          "system_or_item_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Item",
+              "MaterielPosition",
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "items",
+                "record_id": "record-744e08d1d3c9ba3d80ea"
+              }
+            ]
+          },
+          "station_group_or_variant_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Station",
+              "StationVariant"
+            ],
+            "targets": [
+              {
+                "collection": "stations",
+                "record_id": "record-be07f92e2da9803cb28c"
+              }
+            ]
+          },
+          "task_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Tasks"
+            ],
+            "targets": [
+              {
+                "collection": "tasks",
+                "record_id": "record-7328d1d5f83b31df5486"
+              }
+            ]
+          },
+          "duration_distribution_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "TimeDistributions"
+            ],
+            "targets": [
+              {
+                "collection": "time_distribution_components",
+                "record_id": "record-b83c1968973c170eea04"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "preventive_maintenance_rules": [
+      {
+        "record_id": "record-00b819d021f2a0c9602b",
+        "source_label": "二十五飞行小时定检",
+        "fields": {
+          "preventive_id": "二十五飞行小时定检",
+          "materiel_id": "云鹰一型飞机",
+          "interval": 25,
+          "operating_basis": "飞行小时",
+          "advance_ratio": 0.2,
+          "delay_ratio": 0.2
+        },
+        "units": {
+          "interval": "飞行小时"
+        },
+        "references": {
+          "materiel_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Item",
+              "MaterielPosition",
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-2df8398decf343afa221"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "record_id": "record-022e945898154873e0e3",
+        "source_label": "一年日历定检",
+        "fields": {
+          "preventive_id": "一年日历定检",
+          "materiel_id": "云鹰一型飞机",
+          "interval": 1,
+          "operating_basis": "年",
+          "advance_ratio": 0.0833,
+          "delay_ratio": 0.0833
+        },
+        "units": {
+          "interval": "年"
+        },
+        "references": {
+          "materiel_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Item",
+              "MaterielPosition",
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-2df8398decf343afa221"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "record_id": "record-0fd286cff1d981c18247",
+        "source_label": "一百飞行小时定检",
+        "fields": {
+          "preventive_id": "一百飞行小时定检",
+          "materiel_id": "云鹰一型飞机",
+          "interval": 100,
+          "operating_basis": "飞行小时",
+          "advance_ratio": 0.1,
+          "delay_ratio": 0.1
+        },
+        "units": {
+          "interval": "飞行小时"
+        },
+        "references": {
+          "materiel_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Item",
+              "MaterielPosition",
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-2df8398decf343afa221"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "record_id": "record-36f2966d824193edd8d7",
+        "source_label": "二十五发动机小时定检",
+        "fields": {
+          "preventive_id": "二十五发动机小时定检",
+          "materiel_id": "云鹰一型飞机",
+          "interval": 25,
+          "operating_basis": "发动机工作小时",
+          "advance_ratio": 0.2,
+          "delay_ratio": 0.2
+        },
+        "units": {
+          "interval": "发动机工作小时"
+        },
+        "references": {
+          "materiel_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Item",
+              "MaterielPosition",
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-2df8398decf343afa221"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "record_id": "record-3b74fded0dffdb55dbd5",
+        "source_label": "六个月日历定检",
+        "fields": {
+          "preventive_id": "六个月日历定检",
+          "materiel_id": "云鹰一型飞机",
+          "interval": 6,
+          "operating_basis": "个月",
+          "advance_ratio": 0.1667,
+          "delay_ratio": 0.1667
+        },
+        "units": {
+          "interval": "个月"
+        },
+        "references": {
+          "materiel_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Item",
+              "MaterielPosition",
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-2df8398decf343afa221"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "record_id": "record-d2d429120a3598b6a8ec",
+        "source_label": "三百飞行小时定检",
+        "fields": {
+          "preventive_id": "三百飞行小时定检",
+          "materiel_id": "云鹰一型飞机",
+          "interval": 300,
+          "operating_basis": "飞行小时",
+          "advance_ratio": 0.0833,
+          "delay_ratio": 0.0833
+        },
+        "units": {
+          "interval": "飞行小时"
+        },
+        "references": {
+          "materiel_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Item",
+              "MaterielPosition",
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-2df8398decf343afa221"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "record_id": "record-d6acc89a0bba93fadb85",
+        "source_label": "一百起落定检",
+        "fields": {
+          "preventive_id": "一百起落定检",
+          "materiel_id": "云鹰一型飞机",
+          "interval": 100,
+          "operating_basis": "飞行起落",
+          "advance_ratio": 0.2,
+          "delay_ratio": 0.2
+        },
+        "units": {
+          "interval": "飞行起落"
+        },
+        "references": {
+          "materiel_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Item",
+              "MaterielPosition",
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-2df8398decf343afa221"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "record_id": "record-de2c693af6128531f6d2",
+        "source_label": "二百起落定检",
+        "fields": {
+          "preventive_id": "二百起落定检",
+          "materiel_id": "云鹰一型飞机",
+          "interval": 200,
+          "operating_basis": "飞行起落",
+          "advance_ratio": 0.2,
+          "delay_ratio": 0.2
+        },
+        "units": {
+          "interval": "飞行起落"
+        },
+        "references": {
+          "materiel_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Item",
+              "MaterielPosition",
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-2df8398decf343afa221"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "record_id": "record-e0413121e39424af5b61",
+        "source_label": "五十发动机小时定检",
+        "fields": {
+          "preventive_id": "五十发动机小时定检",
+          "materiel_id": "云鹰一型飞机",
+          "interval": 50,
+          "operating_basis": "发动机工作小时",
+          "advance_ratio": 0.1,
+          "delay_ratio": 0.1
+        },
+        "units": {
+          "interval": "发动机工作小时"
+        },
+        "references": {
+          "materiel_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Item",
+              "MaterielPosition",
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-2df8398decf343afa221"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "record_id": "record-e099f9e44bb64b496e49",
+        "source_label": "一百发动机小时定检",
+        "fields": {
+          "preventive_id": "一百发动机小时定检",
+          "materiel_id": "云鹰一型飞机",
+          "interval": 100,
+          "operating_basis": "发动机工作小时",
+          "delay_ratio": 0.1,
+          "advance_ratio": 0.1
+        },
+        "units": {
+          "interval": "发动机工作小时"
+        },
+        "references": {
+          "materiel_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Item",
+              "MaterielPosition",
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-2df8398decf343afa221"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "preventive_maintenance_locations": [
+      {
+        "record_id": "record-0cdba724a3c7d203fa6b",
+        "source_label": "一年日历定检 @ 云鹰一型飞机 @ 东岭基地维修与备件中心",
+        "fields": {
+          "preventive_or_wildcard_id": "一年日历定检",
+          "system_or_item_id": "云鹰一型飞机",
+          "station_group_or_variant_id": "东岭基地维修与备件中心",
+          "turnaround": 12,
+          "task_id": "一年日历定检作业",
+          "duration_distribution_id": "一年日历定检时长分布"
+        },
+        "units": {
+          "turnaround": "小时"
+        },
+        "references": {
+          "preventive_or_wildcard_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "MaterielPM"
+            ],
+            "targets": [
+              {
+                "collection": "preventive_maintenance_rules",
+                "record_id": "record-022e945898154873e0e3"
+              }
+            ]
+          },
+          "system_or_item_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Item",
+              "MaterielPosition",
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-2df8398decf343afa221"
+              }
+            ]
+          },
+          "station_group_or_variant_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Station",
+              "StationVariant"
+            ],
+            "targets": [
+              {
+                "collection": "stations",
+                "record_id": "record-86fd696de53472936b04"
+              }
+            ]
+          },
+          "task_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Tasks"
+            ],
+            "targets": [
+              {
+                "collection": "tasks",
+                "record_id": "record-73e62a8b9d2d1cda387d"
+              }
+            ]
+          },
+          "duration_distribution_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "TimeDistributions"
+            ],
+            "targets": [
+              {
+                "collection": "time_distribution_components",
+                "record_id": "record-aa760d321e36994c9b58"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "record_id": "record-1e387cab513b73199f7d",
+        "source_label": "一百飞行小时定检 @ 云鹰一型飞机 @ 东岭机场基层保障站",
+        "fields": {
+          "preventive_or_wildcard_id": "一百飞行小时定检",
+          "system_or_item_id": "云鹰一型飞机",
+          "station_group_or_variant_id": "东岭机场基层保障站",
+          "turnaround": 4,
+          "task_id": "一百飞行小时定检作业",
+          "duration_distribution_id": "一百飞行小时定检时长分布"
+        },
+        "units": {
+          "turnaround": "小时"
+        },
+        "references": {
+          "preventive_or_wildcard_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "MaterielPM"
+            ],
+            "targets": [
+              {
+                "collection": "preventive_maintenance_rules",
+                "record_id": "record-0fd286cff1d981c18247"
+              }
+            ]
+          },
+          "system_or_item_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Item",
+              "MaterielPosition",
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-2df8398decf343afa221"
+              }
+            ]
+          },
+          "station_group_or_variant_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Station",
+              "StationVariant"
+            ],
+            "targets": [
+              {
+                "collection": "stations",
+                "record_id": "record-be07f92e2da9803cb28c"
+              }
+            ]
+          },
+          "task_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Tasks"
+            ],
+            "targets": [
+              {
+                "collection": "tasks",
+                "record_id": "record-a364eb1caba2e8d342e6"
+              }
+            ]
+          },
+          "duration_distribution_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "TimeDistributions"
+            ],
+            "targets": [
+              {
+                "collection": "time_distribution_components",
+                "record_id": "record-ab984dea279118f29c3e"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "record_id": "record-3297fcf35e63921f1bbe",
+        "source_label": "二十五飞行小时定检 @ 云鹰一型飞机 @ 东岭机场基层保障站",
+        "fields": {
+          "preventive_or_wildcard_id": "二十五飞行小时定检",
+          "system_or_item_id": "云鹰一型飞机",
+          "station_group_or_variant_id": "东岭机场基层保障站",
+          "turnaround": 2,
+          "task_id": "二十五飞行小时定检作业",
+          "duration_distribution_id": "二十五飞行小时定检时长分布"
+        },
+        "units": {
+          "turnaround": "小时"
+        },
+        "references": {
+          "preventive_or_wildcard_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "MaterielPM"
+            ],
+            "targets": [
+              {
+                "collection": "preventive_maintenance_rules",
+                "record_id": "record-00b819d021f2a0c9602b"
+              }
+            ]
+          },
+          "system_or_item_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Item",
+              "MaterielPosition",
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-2df8398decf343afa221"
+              }
+            ]
+          },
+          "station_group_or_variant_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Station",
+              "StationVariant"
+            ],
+            "targets": [
+              {
+                "collection": "stations",
+                "record_id": "record-be07f92e2da9803cb28c"
+              }
+            ]
+          },
+          "task_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Tasks"
+            ],
+            "targets": [
+              {
+                "collection": "tasks",
+                "record_id": "record-97ee15bbcfa752e40b30"
+              }
+            ]
+          },
+          "duration_distribution_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "TimeDistributions"
+            ],
+            "targets": [
+              {
+                "collection": "time_distribution_components",
+                "record_id": "record-d50a7f442da0e2014a79"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "record_id": "record-34c10dc693f13e9ba93a",
+        "source_label": "六个月日历定检 @ 云鹰一型飞机 @ 东岭机场基层保障站",
+        "fields": {
+          "preventive_or_wildcard_id": "六个月日历定检",
+          "system_or_item_id": "云鹰一型飞机",
+          "station_group_or_variant_id": "东岭机场基层保障站",
+          "turnaround": 6,
+          "task_id": "六个月日历定检作业",
+          "duration_distribution_id": "六个月日历定检时长分布"
+        },
+        "units": {
+          "turnaround": "小时"
+        },
+        "references": {
+          "preventive_or_wildcard_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "MaterielPM"
+            ],
+            "targets": [
+              {
+                "collection": "preventive_maintenance_rules",
+                "record_id": "record-3b74fded0dffdb55dbd5"
+              }
+            ]
+          },
+          "system_or_item_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Item",
+              "MaterielPosition",
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-2df8398decf343afa221"
+              }
+            ]
+          },
+          "station_group_or_variant_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Station",
+              "StationVariant"
+            ],
+            "targets": [
+              {
+                "collection": "stations",
+                "record_id": "record-be07f92e2da9803cb28c"
+              }
+            ]
+          },
+          "task_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Tasks"
+            ],
+            "targets": [
+              {
+                "collection": "tasks",
+                "record_id": "record-8612e812370a50651ac6"
+              }
+            ]
+          },
+          "duration_distribution_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "TimeDistributions"
+            ],
+            "targets": [
+              {
+                "collection": "time_distribution_components",
+                "record_id": "record-f1081f47dbfc0574b367"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "record_id": "record-5e28c8f247334bdddbf3",
+        "source_label": "二十五发动机小时定检 @ 云鹰一型飞机 @ 东岭机场基层保障站",
+        "fields": {
+          "preventive_or_wildcard_id": "二十五发动机小时定检",
+          "system_or_item_id": "云鹰一型飞机",
+          "station_group_or_variant_id": "东岭机场基层保障站",
+          "turnaround": 2,
+          "task_id": "二十五发动机小时定检作业",
+          "duration_distribution_id": "二十五发动机小时定检时长分布"
+        },
+        "units": {
+          "turnaround": "小时"
+        },
+        "references": {
+          "preventive_or_wildcard_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "MaterielPM"
+            ],
+            "targets": [
+              {
+                "collection": "preventive_maintenance_rules",
+                "record_id": "record-36f2966d824193edd8d7"
+              }
+            ]
+          },
+          "system_or_item_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Item",
+              "MaterielPosition",
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-2df8398decf343afa221"
+              }
+            ]
+          },
+          "station_group_or_variant_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Station",
+              "StationVariant"
+            ],
+            "targets": [
+              {
+                "collection": "stations",
+                "record_id": "record-be07f92e2da9803cb28c"
+              }
+            ]
+          },
+          "task_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Tasks"
+            ],
+            "targets": [
+              {
+                "collection": "tasks",
+                "record_id": "record-b326498f8bf419f4f5d0"
+              }
+            ]
+          },
+          "duration_distribution_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "TimeDistributions"
+            ],
+            "targets": [
+              {
+                "collection": "time_distribution_components",
+                "record_id": "record-eb83e4571479d3838989"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "record_id": "record-6fd5d4be8f178e66a1c8",
+        "source_label": "一百发动机小时定检 @ 云鹰一型飞机 @ 东岭基地维修与备件中心",
+        "fields": {
+          "preventive_or_wildcard_id": "一百发动机小时定检",
+          "system_or_item_id": "云鹰一型飞机",
+          "station_group_or_variant_id": "东岭基地维修与备件中心",
+          "turnaround": 6,
+          "task_id": "一百发动机小时定检作业",
+          "duration_distribution_id": "一百发动机小时定检时长分布"
+        },
+        "units": {
+          "turnaround": "小时"
+        },
+        "references": {
+          "preventive_or_wildcard_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "MaterielPM"
+            ],
+            "targets": [
+              {
+                "collection": "preventive_maintenance_rules",
+                "record_id": "record-e099f9e44bb64b496e49"
+              }
+            ]
+          },
+          "system_or_item_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Item",
+              "MaterielPosition",
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-2df8398decf343afa221"
+              }
+            ]
+          },
+          "station_group_or_variant_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Station",
+              "StationVariant"
+            ],
+            "targets": [
+              {
+                "collection": "stations",
+                "record_id": "record-86fd696de53472936b04"
+              }
+            ]
+          },
+          "task_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Tasks"
+            ],
+            "targets": [
+              {
+                "collection": "tasks",
+                "record_id": "record-0f173fd0ea0ee81abbb5"
+              }
+            ]
+          },
+          "duration_distribution_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "TimeDistributions"
+            ],
+            "targets": [
+              {
+                "collection": "time_distribution_components",
+                "record_id": "record-2b755b77f782a57782da"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "record_id": "record-711a04f402fcdbb7d6c9",
+        "source_label": "二百起落定检 @ 云鹰一型飞机 @ 东岭机场基层保障站",
+        "fields": {
+          "preventive_or_wildcard_id": "二百起落定检",
+          "system_or_item_id": "云鹰一型飞机",
+          "station_group_or_variant_id": "东岭机场基层保障站",
+          "turnaround": 4,
+          "task_id": "二百起落定检作业",
+          "duration_distribution_id": "二百起落定检时长分布"
+        },
+        "units": {
+          "turnaround": "小时"
+        },
+        "references": {
+          "preventive_or_wildcard_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "MaterielPM"
+            ],
+            "targets": [
+              {
+                "collection": "preventive_maintenance_rules",
+                "record_id": "record-de2c693af6128531f6d2"
+              }
+            ]
+          },
+          "system_or_item_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Item",
+              "MaterielPosition",
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-2df8398decf343afa221"
+              }
+            ]
+          },
+          "station_group_or_variant_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Station",
+              "StationVariant"
+            ],
+            "targets": [
+              {
+                "collection": "stations",
+                "record_id": "record-be07f92e2da9803cb28c"
+              }
+            ]
+          },
+          "task_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Tasks"
+            ],
+            "targets": [
+              {
+                "collection": "tasks",
+                "record_id": "record-c2dae6f79a779aecbbe3"
+              }
+            ]
+          },
+          "duration_distribution_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "TimeDistributions"
+            ],
+            "targets": [
+              {
+                "collection": "time_distribution_components",
+                "record_id": "record-515623d67c894a1f9d09"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "record_id": "record-7e354753aa7d9c8163ab",
+        "source_label": "三百飞行小时定检 @ 云鹰一型飞机 @ 东岭基地维修与备件中心",
+        "fields": {
+          "preventive_or_wildcard_id": "三百飞行小时定检",
+          "system_or_item_id": "云鹰一型飞机",
+          "station_group_or_variant_id": "东岭基地维修与备件中心",
+          "turnaround": 8,
+          "task_id": "三百飞行小时定检作业",
+          "duration_distribution_id": "三百飞行小时定检时长分布"
+        },
+        "units": {
+          "turnaround": "小时"
+        },
+        "references": {
+          "preventive_or_wildcard_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "MaterielPM"
+            ],
+            "targets": [
+              {
+                "collection": "preventive_maintenance_rules",
+                "record_id": "record-d2d429120a3598b6a8ec"
+              }
+            ]
+          },
+          "system_or_item_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Item",
+              "MaterielPosition",
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-2df8398decf343afa221"
+              }
+            ]
+          },
+          "station_group_or_variant_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Station",
+              "StationVariant"
+            ],
+            "targets": [
+              {
+                "collection": "stations",
+                "record_id": "record-86fd696de53472936b04"
+              }
+            ]
+          },
+          "task_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Tasks"
+            ],
+            "targets": [
+              {
+                "collection": "tasks",
+                "record_id": "record-b540e1333877ca9cb6f7"
+              }
+            ]
+          },
+          "duration_distribution_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "TimeDistributions"
+            ],
+            "targets": [
+              {
+                "collection": "time_distribution_components",
+                "record_id": "record-8940cb5a5f0a58ea0e88"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "record_id": "record-a1cfc9c098a60ad082fc",
+        "source_label": "一百起落定检 @ 云鹰一型飞机 @ 东岭机场基层保障站",
+        "fields": {
+          "preventive_or_wildcard_id": "一百起落定检",
+          "system_or_item_id": "云鹰一型飞机",
+          "station_group_or_variant_id": "东岭机场基层保障站",
+          "turnaround": 3,
+          "task_id": "一百起落定检作业",
+          "duration_distribution_id": "一百起落定检时长分布"
+        },
+        "units": {
+          "turnaround": "小时"
+        },
+        "references": {
+          "preventive_or_wildcard_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "MaterielPM"
+            ],
+            "targets": [
+              {
+                "collection": "preventive_maintenance_rules",
+                "record_id": "record-d6acc89a0bba93fadb85"
+              }
+            ]
+          },
+          "system_or_item_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Item",
+              "MaterielPosition",
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-2df8398decf343afa221"
+              }
+            ]
+          },
+          "station_group_or_variant_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Station",
+              "StationVariant"
+            ],
+            "targets": [
+              {
+                "collection": "stations",
+                "record_id": "record-be07f92e2da9803cb28c"
+              }
+            ]
+          },
+          "task_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Tasks"
+            ],
+            "targets": [
+              {
+                "collection": "tasks",
+                "record_id": "record-017391e686f585cf38b9"
+              }
+            ]
+          },
+          "duration_distribution_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "TimeDistributions"
+            ],
+            "targets": [
+              {
+                "collection": "time_distribution_components",
+                "record_id": "record-7e6279b3789fe3d55048"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "record_id": "record-b142cf536f0644256a3e",
+        "source_label": "五十发动机小时定检 @ 云鹰一型飞机 @ 东岭机场基层保障站",
+        "fields": {
+          "preventive_or_wildcard_id": "五十发动机小时定检",
+          "system_or_item_id": "云鹰一型飞机",
+          "station_group_or_variant_id": "东岭机场基层保障站",
+          "turnaround": 3,
+          "task_id": "五十发动机小时定检作业",
+          "duration_distribution_id": "五十发动机小时定检时长分布"
+        },
+        "units": {
+          "turnaround": "小时"
+        },
+        "references": {
+          "preventive_or_wildcard_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "MaterielPM"
+            ],
+            "targets": [
+              {
+                "collection": "preventive_maintenance_rules",
+                "record_id": "record-e0413121e39424af5b61"
+              }
+            ]
+          },
+          "system_or_item_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Item",
+              "MaterielPosition",
+              "System"
+            ],
+            "targets": [
+              {
+                "collection": "systems",
+                "record_id": "record-2df8398decf343afa221"
+              }
+            ]
+          },
+          "station_group_or_variant_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Station",
+              "StationVariant"
+            ],
+            "targets": [
+              {
+                "collection": "stations",
+                "record_id": "record-be07f92e2da9803cb28c"
+              }
+            ]
+          },
+          "task_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Tasks"
+            ],
+            "targets": [
+              {
+                "collection": "tasks",
+                "record_id": "record-bcc9c04e096f07304614"
+              }
+            ]
+          },
+          "duration_distribution_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "TimeDistributions"
+            ],
+            "targets": [
+              {
+                "collection": "time_distribution_components",
+                "record_id": "record-66c81eada428da401204"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "tasks": [
+      {
+        "record_id": "record-017391e686f585cf38b9",
+        "source_label": "一百起落定检作业",
+        "fields": {
+          "task_id": "一百起落定检作业",
+          "description": "100起落预防性定检作业",
+          "category_id": "预防性维修类别",
+          "level_id": "基层保障层级"
+        },
+        "units": {},
+        "references": {}
+      },
+      {
+        "record_id": "record-0f173fd0ea0ee81abbb5",
+        "source_label": "一百发动机小时定检作业",
+        "fields": {
+          "task_id": "一百发动机小时定检作业",
+          "description": "100发动机小时预防性定检作业",
+          "category_id": "预防性维修类别",
+          "level_id": "基地保障层级"
+        },
+        "units": {},
+        "references": {}
+      },
+      {
+        "record_id": "record-4ce589e99063222a2132",
+        "source_label": "飞行前准备保障作业",
+        "fields": {
+          "task_id": "飞行前准备保障作业",
+          "description": "飞行前准备保障作业",
+          "category_id": "飞行前准备类别",
+          "level_id": "基层保障层级"
+        },
+        "units": {},
+        "references": {}
+      },
+      {
+        "record_id": "record-4f4b34a2f54c15f5684e",
+        "source_label": "整机更换子件排故作业",
+        "fields": {
+          "task_id": "整机更换子件排故作业",
+          "description": "系统级后送分解维修作业",
+          "category_id": "修复性维修类别",
+          "level_id": "基地保障层级"
+        },
+        "units": {},
+        "references": {}
+      },
+      {
+        "record_id": "record-573e534682939972083d",
+        "source_label": "整机直接排故修理作业",
+        "fields": {
+          "task_id": "整机直接排故修理作业",
+          "description": "系统级直接排故维修作业",
+          "category_id": "修复性维修类别",
+          "level_id": "基层保障层级"
+        },
+        "units": {},
+        "references": {}
+      },
+      {
+        "record_id": "record-7328d1d5f83b31df5486",
+        "source_label": "成品件更换修理作业",
+        "fields": {
+          "task_id": "成品件更换修理作业",
+          "description": "物项级后送修复作业",
+          "category_id": "修复性维修类别",
+          "level_id": "基地保障层级"
+        },
+        "units": {},
+        "references": {}
+      },
+      {
+        "record_id": "record-73e62a8b9d2d1cda387d",
+        "source_label": "一年日历定检作业",
+        "fields": {
+          "task_id": "一年日历定检作业",
+          "description": "1年日历预防性定检作业",
+          "category_id": "预防性维修类别",
+          "level_id": "基地保障层级"
+        },
+        "units": {},
+        "references": {}
+      },
+      {
+        "record_id": "record-78935aab7b0702b18148",
+        "source_label": "成品件直接修理作业",
+        "fields": {
+          "task_id": "成品件直接修理作业",
+          "description": "物项级原位更换维修作业",
+          "category_id": "修复性维修类别",
+          "level_id": "基层保障层级"
+        },
+        "units": {},
+        "references": {}
+      },
+      {
+        "record_id": "record-8612e812370a50651ac6",
+        "source_label": "六个月日历定检作业",
+        "fields": {
+          "task_id": "六个月日历定检作业",
+          "description": "6个月日历预防性定检作业",
+          "category_id": "预防性维修类别",
+          "level_id": "基层保障层级"
+        },
+        "units": {},
+        "references": {}
+      },
+      {
+        "record_id": "record-97ee15bbcfa752e40b30",
+        "source_label": "二十五飞行小时定检作业",
+        "fields": {
+          "task_id": "二十五飞行小时定检作业",
+          "description": "25飞行小时预防性定检作业",
+          "category_id": "预防性维修类别",
+          "level_id": "基层保障层级"
+        },
+        "units": {},
+        "references": {}
+      },
+      {
+        "record_id": "record-a364eb1caba2e8d342e6",
+        "source_label": "一百飞行小时定检作业",
+        "fields": {
+          "task_id": "一百飞行小时定检作业",
+          "description": "100飞行小时预防性定检作业",
+          "category_id": "预防性维修类别",
+          "level_id": "基层保障层级"
+        },
+        "units": {},
+        "references": {}
+      },
+      {
+        "record_id": "record-b326498f8bf419f4f5d0",
+        "source_label": "二十五发动机小时定检作业",
+        "fields": {
+          "task_id": "二十五发动机小时定检作业",
+          "description": "25发动机小时预防性定检作业",
+          "category_id": "预防性维修类别",
+          "level_id": "基层保障层级"
+        },
+        "units": {},
+        "references": {}
+      },
+      {
+        "record_id": "record-b540e1333877ca9cb6f7",
+        "source_label": "三百飞行小时定检作业",
+        "fields": {
+          "task_id": "三百飞行小时定检作业",
+          "description": "300飞行小时预防性定检作业",
+          "category_id": "预防性维修类别",
+          "level_id": "基地保障层级"
+        },
+        "units": {},
+        "references": {}
+      },
+      {
+        "record_id": "record-bcc9c04e096f07304614",
+        "source_label": "五十发动机小时定检作业",
+        "fields": {
+          "task_id": "五十发动机小时定检作业",
+          "description": "50发动机小时预防性定检作业",
+          "category_id": "预防性维修类别",
+          "level_id": "基层保障层级"
+        },
+        "units": {},
+        "references": {}
+      },
+      {
+        "record_id": "record-c2dae6f79a779aecbbe3",
+        "source_label": "二百起落定检作业",
+        "fields": {
+          "task_id": "二百起落定检作业",
+          "description": "200起落预防性定检作业",
+          "category_id": "预防性维修类别",
+          "level_id": "基层保障层级"
+        },
+        "units": {},
+        "references": {}
+      },
+      {
+        "record_id": "record-e48e51fd37d1e3d21654",
+        "source_label": "再次出动与飞行后周转作业",
+        "fields": {
+          "task_id": "再次出动与飞行后周转作业",
+          "description": "任务后周转保障作业",
+          "category_id": "任务后周转类别",
+          "level_id": "基层保障层级"
+        },
+        "units": {},
+        "references": {}
+      }
+    ],
+    "task_steps": [
+      {
+        "record_id": "record-b1735e3665bb98344803",
+        "source_label": "飞行前准备保障作业 × 步骤1",
+        "fields": {
+          "task_id": "飞行前准备保障作业",
+          "sequence": 1,
+          "step_type_id": "检查步骤",
+          "duration": 0.25,
+          "duration_distribution_id": "检查步骤时长分布"
+        },
+        "units": {
+          "duration": "小时"
+        },
+        "references": {
+          "task_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Tasks"
+            ],
+            "targets": [
+              {
+                "collection": "tasks",
+                "record_id": "record-4ce589e99063222a2132"
+              }
+            ]
+          },
+          "duration_distribution_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "TimeDistributions"
+            ],
+            "targets": [
+              {
+                "collection": "time_distribution_components",
+                "record_id": "record-8f4855e7a907100d3013"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "time_distribution_components": [
+      {
+        "record_id": "record-2b755b77f782a57782da",
+        "source_label": "一百发动机小时定检时长分布",
+        "fields": {
+          "distribution_id": "一百发动机小时定检时长分布",
+          "probability_factor": 1,
+          "base_distribution": "对数正态分布",
+          "parameter_1": 6,
+          "parameter_2": 0.8,
+          "parameter_3": 0
+        },
+        "units": {
+          "parameter_1": "小时",
+          "parameter_2": "小时"
+        },
+        "references": {}
+      },
+      {
+        "record_id": "record-515623d67c894a1f9d09",
+        "source_label": "二百起落定检时长分布",
+        "fields": {
+          "distribution_id": "二百起落定检时长分布",
+          "probability_factor": 1,
+          "base_distribution": "对数正态分布",
+          "parameter_1": 4,
+          "parameter_2": 0.5,
+          "parameter_3": 0
+        },
+        "units": {
+          "parameter_1": "小时",
+          "parameter_2": "小时"
+        },
+        "references": {}
+      },
+      {
+        "record_id": "record-66c81eada428da401204",
+        "source_label": "五十发动机小时定检时长分布",
+        "fields": {
+          "distribution_id": "五十发动机小时定检时长分布",
+          "probability_factor": 1,
+          "base_distribution": "正态分布",
+          "parameter_1": 3,
+          "parameter_2": 0.4,
+          "parameter_3": 0
+        },
+        "units": {
+          "parameter_1": "小时",
+          "parameter_2": "小时"
+        },
+        "references": {}
+      },
+      {
+        "record_id": "record-69ab84cf8cd3952a118b",
+        "source_label": "日常作训任务时长分布",
+        "fields": {
+          "distribution_id": "日常作训任务时长分布",
+          "probability_factor": 1.0,
+          "base_distribution": "固定分布",
+          "parameter_1": 2,
+          "parameter_2": 0,
+          "parameter_3": 0
+        },
+        "units": {
+          "parameter_1": "小时"
+        },
+        "references": {}
+      },
+      {
+        "record_id": "record-6ccaf12c3b11b9716002",
+        "source_label": "任务波次数量分布",
+        "fields": {
+          "distribution_id": "任务波次数量分布",
+          "probability_factor": 1.0,
+          "base_distribution": "固定分布",
+          "parameter_1": 1,
+          "parameter_2": 0,
+          "parameter_3": 0
+        },
+        "units": {},
+        "references": {}
+      },
+      {
+        "record_id": "record-74987e0b889df36b33d2",
+        "source_label": "整机更换子件时长分布",
+        "fields": {
+          "distribution_id": "整机更换子件时长分布",
+          "probability_factor": 1.0,
+          "base_distribution": "指数分布",
+          "parameter_1": 1.5,
+          "parameter_2": 0,
+          "parameter_3": 0
+        },
+        "units": {
+          "parameter_1": "小时"
+        },
+        "references": {}
+      },
+      {
+        "record_id": "record-7e6279b3789fe3d55048",
+        "source_label": "一百起落定检时长分布",
+        "fields": {
+          "distribution_id": "一百起落定检时长分布",
+          "probability_factor": 1,
+          "base_distribution": "对数正态分布",
+          "parameter_1": 3,
+          "parameter_2": 0.4,
+          "parameter_3": 0
+        },
+        "units": {
+          "parameter_1": "小时",
+          "parameter_2": "小时"
+        },
+        "references": {}
+      },
+      {
+        "record_id": "record-8940cb5a5f0a58ea0e88",
+        "source_label": "三百飞行小时定检时长分布",
+        "fields": {
+          "distribution_id": "三百飞行小时定检时长分布",
+          "probability_factor": 1,
+          "base_distribution": "对数正态分布",
+          "parameter_1": 8,
+          "parameter_2": 1.0,
+          "parameter_3": 0
+        },
+        "units": {
+          "parameter_1": "小时",
+          "parameter_2": "小时"
+        },
+        "references": {}
+      },
+      {
+        "record_id": "record-8c7032aca1ec4f879db6",
+        "source_label": "成品件更换子件时长分布",
+        "fields": {
+          "distribution_id": "成品件更换子件时长分布",
+          "probability_factor": 1.0,
+          "base_distribution": "固定分布",
+          "parameter_1": 0.8,
+          "parameter_2": 0,
+          "parameter_3": 0
+        },
+        "units": {
+          "parameter_1": "小时"
+        },
+        "references": {}
+      },
+      {
+        "record_id": "record-8f4855e7a907100d3013",
+        "source_label": "检查步骤时长分布",
+        "fields": {
+          "distribution_id": "检查步骤时长分布",
+          "probability_factor": 1.0,
+          "base_distribution": "固定分布",
+          "parameter_1": 0.25,
+          "parameter_2": 0,
+          "parameter_3": 0
+        },
+        "units": {
+          "parameter_1": "小时"
+        },
+        "references": {}
+      },
+      {
+        "record_id": "record-aa760d321e36994c9b58",
+        "source_label": "一年日历定检时长分布",
+        "fields": {
+          "distribution_id": "一年日历定检时长分布",
+          "probability_factor": 1,
+          "base_distribution": "正态分布",
+          "parameter_1": 12,
+          "parameter_2": 1.5,
+          "parameter_3": 0
+        },
+        "units": {
+          "parameter_1": "小时",
+          "parameter_2": "小时"
+        },
+        "references": {}
+      },
+      {
+        "record_id": "record-ab984dea279118f29c3e",
+        "source_label": "一百飞行小时定检时长分布",
+        "fields": {
+          "distribution_id": "一百飞行小时定检时长分布",
+          "probability_factor": 1,
+          "base_distribution": "对数正态分布",
+          "parameter_1": 4,
+          "parameter_2": 0.5,
+          "parameter_3": 0
+        },
+        "units": {
+          "parameter_1": "小时",
+          "parameter_2": "小时"
+        },
+        "references": {}
+      },
+      {
+        "record_id": "record-b83c1968973c170eea04",
+        "source_label": "成品件直接修理时长分布",
+        "fields": {
+          "distribution_id": "成品件直接修理时长分布",
+          "probability_factor": 1.0,
+          "base_distribution": "对数正态分布",
+          "parameter_1": 1.2,
+          "parameter_2": 0.25,
+          "parameter_3": 0
+        },
+        "units": {
+          "parameter_1": "小时",
+          "parameter_2": "小时"
+        },
+        "references": {}
+      },
+      {
+        "record_id": "record-d50a7f442da0e2014a79",
+        "source_label": "二十五飞行小时定检时长分布",
+        "fields": {
+          "distribution_id": "二十五飞行小时定检时长分布",
+          "probability_factor": 1.0,
+          "base_distribution": "固定分布",
+          "parameter_1": 2,
+          "parameter_2": 0,
+          "parameter_3": 0
+        },
+        "units": {
+          "parameter_1": "小时"
+        },
+        "references": {}
+      },
+      {
+        "record_id": "record-d666d5485152375b7092",
+        "source_label": "任务后周转时长分布",
+        "fields": {
+          "distribution_id": "任务后周转时长分布",
+          "probability_factor": 1.0,
+          "base_distribution": "固定分布",
+          "parameter_1": 0.75,
+          "parameter_2": 0,
+          "parameter_3": 0
+        },
+        "units": {
+          "parameter_1": "小时"
+        },
+        "references": {}
+      },
+      {
+        "record_id": "record-dc3d45e06f2569e5a92a",
+        "source_label": "飞行前准备时长分布",
+        "fields": {
+          "distribution_id": "飞行前准备时长分布",
+          "probability_factor": 1.0,
+          "base_distribution": "固定分布",
+          "parameter_1": 0.5,
+          "parameter_2": 0,
+          "parameter_3": 0
+        },
+        "units": {
+          "parameter_1": "小时"
+        },
+        "references": {}
+      },
+      {
+        "record_id": "record-e7852e6b946400758d9a",
+        "source_label": "整机直接修理时长分布",
+        "fields": {
+          "distribution_id": "整机直接修理时长分布",
+          "probability_factor": 1.0,
+          "base_distribution": "指数分布",
+          "parameter_1": 2,
+          "parameter_2": 0,
+          "parameter_3": 0
+        },
+        "units": {
+          "parameter_1": "小时"
+        },
+        "references": {}
+      },
+      {
+        "record_id": "record-eb83e4571479d3838989",
+        "source_label": "二十五发动机小时定检时长分布",
+        "fields": {
+          "distribution_id": "二十五发动机小时定检时长分布",
+          "probability_factor": 1,
+          "base_distribution": "正态分布",
+          "parameter_1": 2,
+          "parameter_2": 0.3,
+          "parameter_3": 0
+        },
+        "units": {
+          "parameter_1": "小时",
+          "parameter_2": "小时"
+        },
+        "references": {}
+      },
+      {
+        "record_id": "record-f1081f47dbfc0574b367",
+        "source_label": "六个月日历定检时长分布",
+        "fields": {
+          "distribution_id": "六个月日历定检时长分布",
+          "probability_factor": 1,
+          "base_distribution": "正态分布",
+          "parameter_1": 6,
+          "parameter_2": 0.8,
+          "parameter_3": 0
+        },
+        "units": {
+          "parameter_1": "小时",
+          "parameter_2": "小时"
+        },
+        "references": {}
+      },
+      {
+        "record_id": "record-fd2f85d422e444e1e229",
+        "source_label": "地面设备停机时长分布",
+        "fields": {
+          "distribution_id": "地面设备停机时长分布",
+          "probability_factor": 1.0,
+          "base_distribution": "指数分布",
+          "parameter_1": 4,
+          "parameter_2": 0,
+          "parameter_3": 0
+        },
+        "units": {
+          "parameter_1": "小时"
+        },
+        "references": {}
+      }
+    ],
+    "stations": [
+      {
+        "record_id": "record-86fd696de53472936b04",
+        "source_label": "东岭基地维修与备件中心",
+        "fields": {
+          "station_id": "东岭基地维修与备件中心",
+          "description": "基地级维修与备件中心",
+          "station_type": "基地级仓库",
+          "quantity": 1,
+          "station_group_id": "基地保障站组",
+          "organizational_level": "基地级",
+          "level_index": 2
+        },
+        "units": {
+          "quantity": "个"
+        },
+        "references": {}
+      },
+      {
+        "record_id": "record-be07f92e2da9803cb28c",
+        "source_label": "东岭机场基层保障站",
+        "fields": {
+          "station_id": "东岭机场基层保障站",
+          "description": "东岭机场基层级保障站",
+          "station_type": "基层级机场",
+          "quantity": 1,
+          "station_group_id": "基层保障站组",
+          "organizational_level": "基层级",
+          "level_index": 1
+        },
+        "units": {
+          "quantity": "个"
+        },
+        "references": {}
+      }
+    ],
+    "station_support_relationships": [
+      {
+        "record_id": "record-5edc578c2d40e6b5cce5",
+        "source_label": "东岭机场基层保障站 → 东岭基地维修与备件中心",
+        "fields": {
+          "child_station_id": "东岭机场基层保障站",
+          "parent_station_id": "东岭基地维修与备件中心",
+          "time_from_parent": 72,
+          "time_to_parent": 72,
+          "demand_fraction": 0.15
+        },
+        "units": {
+          "time_from_parent": "小时",
+          "time_to_parent": "小时"
+        },
+        "references": {
+          "child_station_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Station"
+            ],
+            "targets": [
+              {
+                "collection": "stations",
+                "record_id": "record-be07f92e2da9803cb28c"
+              }
+            ]
+          },
+          "parent_station_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Station"
+            ],
+            "targets": [
+              {
+                "collection": "stations",
+                "record_id": "record-86fd696de53472936b04"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "station_variants": [
+      {
+        "record_id": "record-eb940c0dab2d78b96b28",
+        "source_label": "东岭机场战时保障站",
+        "fields": {
+          "station_variant_id": "东岭机场战时保障站",
+          "base_station_id": "东岭机场基层保障站"
+        },
+        "units": {},
+        "references": {
+          "base_station_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Station"
+            ],
+            "targets": [
+              {
+                "collection": "stations",
+                "record_id": "record-be07f92e2da9803cb28c"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "resources": [
+      {
+        "record_id": "record-315f16c4d80fd890870d",
+        "source_label": "备用地面电源测试车",
+        "fields": {
+          "resource_id": "备用地面电源测试车",
+          "description": "备份综合测试设备",
+          "resource_type": "保障设备"
+        },
+        "units": {},
+        "references": {}
+      },
+      {
+        "record_id": "record-7be572d40a61b404c09b",
+        "source_label": "飞行前检查地面电源测试车",
+        "fields": {
+          "resource_id": "飞行前检查地面电源测试车",
+          "description": "便携式通用检测设备",
+          "resource_type": "保障设备"
+        },
+        "units": {},
+        "references": {}
+      },
+      {
+        "record_id": "record-7d52597226d9218fc980",
+        "source_label": "备份外场机务人员",
+        "fields": {
+          "resource_id": "备份外场机务人员",
+          "description": "航电机械替代技师",
+          "resource_type": "人员"
+        },
+        "units": {},
+        "references": {}
+      },
+      {
+        "record_id": "record-8ea20076291517c2491f",
+        "source_label": "外场机务保障人员",
+        "fields": {
+          "resource_id": "外场机务保障人员",
+          "description": "外场机务保障人员",
+          "resource_type": "人员"
+        },
+        "units": {},
+        "references": {}
+      }
+    ],
+    "resource_allocations": [
+      {
+        "record_id": "record-d3cce6629fc83e3ed976",
+        "source_label": "东岭机场资源配置点 × 外场机务保障人员",
+        "fields": {
+          "allocation_point_id": "东岭机场资源配置点",
+          "resource_id": "外场机务保障人员",
+          "station_or_group_id": "东岭机场基层保障站",
+          "quantity": 16
+        },
+        "units": {
+          "quantity": "人"
+        },
+        "references": {
+          "resource_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Resource"
+            ],
+            "targets": [
+              {
+                "collection": "resources",
+                "record_id": "record-8ea20076291517c2491f"
+              }
+            ]
+          },
+          "station_or_group_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Station"
+            ],
+            "targets": [
+              {
+                "collection": "stations",
+                "record_id": "record-be07f92e2da9803cb28c"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "resource_station_parameters": [
+      {
+        "record_id": "record-d12a2e66ab011bfec6ff",
+        "source_label": "飞行前检查地面电源测试车 @ 东岭机场基层保障站",
+        "fields": {
+          "resource_id": "飞行前检查地面电源测试车",
+          "station_or_group_id": "东岭机场基层保障站",
+          "mean_time_between_failures": 500,
+          "failure_time_basis": "日历小时",
+          "mean_downtime": 4,
+          "downtime_distribution_id": "地面设备停机时长分布",
+          "shift_id": "白班十二小时班次"
+        },
+        "units": {
+          "mean_time_between_failures": "小时",
+          "mean_downtime": "小时"
+        },
+        "references": {
+          "resource_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Resource"
+            ],
+            "targets": [
+              {
+                "collection": "resources",
+                "record_id": "record-7be572d40a61b404c09b"
+              }
+            ]
+          },
+          "station_or_group_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Station"
+            ],
+            "targets": [
+              {
+                "collection": "stations",
+                "record_id": "record-be07f92e2da9803cb28c"
+              }
+            ]
+          },
+          "downtime_distribution_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "TimeDistributions"
+            ],
+            "targets": [
+              {
+                "collection": "time_distribution_components",
+                "record_id": "record-fd2f85d422e444e1e229"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "task_resource_requirements": [
+      {
+        "record_id": "record-852ef967ee8f8507153b",
+        "source_label": "飞行前准备保障作业 × 外场机务保障人员",
+        "fields": {
+          "task_id": "飞行前准备保障作业",
+          "resource_id": "外场机务保障人员",
+          "quantity": 2,
+          "requirement_probability": 1.0,
+          "alternative_resource_id": "备份外场机务人员"
+        },
+        "units": {
+          "quantity": "人"
+        },
+        "references": {
+          "task_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Tasks"
+            ],
+            "targets": [
+              {
+                "collection": "tasks",
+                "record_id": "record-4ce589e99063222a2132"
+              }
+            ]
+          },
+          "resource_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Resource"
+            ],
+            "targets": [
+              {
+                "collection": "resources",
+                "record_id": "record-8ea20076291517c2491f"
+              }
+            ]
+          },
+          "alternative_resource_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Resource"
+            ],
+            "targets": [
+              {
+                "collection": "resources",
+                "record_id": "record-7d52597226d9218fc980"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "task_step_resource_requirements": [
+      {
+        "record_id": "record-9bc7efd84ee2a770a1bf",
+        "source_label": "飞行前准备保障作业 × 步骤1 × 飞行前检查地面电源测试车",
+        "fields": {
+          "task_id": "飞行前准备保障作业",
+          "sequence": 1,
+          "resource_id": "飞行前检查地面电源测试车",
+          "quantity": 1,
+          "requirement_probability": 1.0,
+          "alternative_resource_id": "备用地面电源测试车"
+        },
+        "units": {
+          "quantity": "台"
+        },
+        "references": {
+          "task_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Tasks"
+            ],
+            "targets": [
+              {
+                "collection": "tasks",
+                "record_id": "record-4ce589e99063222a2132"
+              }
+            ]
+          },
+          "resource_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Resource"
+            ],
+            "targets": [
+              {
+                "collection": "resources",
+                "record_id": "record-7be572d40a61b404c09b"
+              }
+            ]
+          },
+          "alternative_resource_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Resource"
+            ],
+            "targets": [
+              {
+                "collection": "resources",
+                "record_id": "record-315f16c4d80fd890870d"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "stock_allocations": [
+      {
+        "record_id": "record-729eff47294d00b4713d",
+        "source_label": "东岭机场备件库存配置点 × 电气负载管理中心",
+        "fields": {
+          "allocation_point_id": "东岭机场备件库存配置点",
+          "item_id": "电气负载管理中心",
+          "station_id": "东岭机场基层保障站",
+          "stock_size": 6,
+          "reorder_quantity": 2,
+          "additional_initial_stock": 0,
+          "initial_on_hand": 6
+        },
+        "units": {
+          "stock_size": "件",
+          "reorder_quantity": "件",
+          "additional_initial_stock": "件",
+          "initial_on_hand": "件"
+        },
+        "references": {
+          "item_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Item"
+            ],
+            "targets": [
+              {
+                "collection": "items",
+                "record_id": "record-744e08d1d3c9ba3d80ea"
+              }
+            ]
+          },
+          "station_id": {
+            "status": "matched_by_value",
+            "target_tables": [
+              "Station"
+            ],
+            "targets": [
+              {
+                "collection": "stations",
+                "record_id": "record-be07f92e2da9803cb28c"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "supplementary_requirements": [
+    {
+      "title": "出动架次剖面任务的触发编排（未给出剖面标识）",
+      "value": "出动架次剖面任务每周执行4波次飞行任务，单波次任务执行时间为8:00至24:00，执行周期为60天（天运行次数为能飞尽飞，周运行次数4次，月运行4周）；表1给出任务开始时间8:00（第8小时）、任务结束时间24:00。原文未给出该触发的剖面标识（PRID）。 用户决定：仅保留为补充需求，不建OperationProfile记录。 用户决定：仅保留为补充需求，不建OperationProfile记录。",
+      "evidence": [
+        {
+          "source_id": "doc-1",
+          "block_id": "doc-1:word/document.xml:p36",
+          "quote": "出动架次剖面任务每周执行4波次飞行任务，单波次任务执行时间为8:00至24:00，单次任务时长为1.5 小时，执行周期为60天（天运行次数为能飞尽飞，周运行次数4次，月运行4周）。"
+        },
+        {
+          "source_id": "doc-1",
+          "block_id": "doc-1:word/document.xml:p29",
+          "quote": "8:00（第8 小时）"
+        },
+        {
+          "source_id": "doc-1",
+          "block_id": "doc-1:word/document.xml:p30",
+          "quote": "24:00"
+        },
+        {
+          "source_id": "user-confirm-001",
+          "block_id": "user-confirm-001:b4",
+          "quote": "问题：出动架次剖面任务的触发编排（每周4波次、8:00-24:00、60天）原文未给剖面标识，如何处置？用户回答：选择仅保留为补充需求——不建OperationProfile记录，保留在补充需求区。"
+        },
+        {
+          "source_id": "user-confirm-001",
+          "block_id": "user-confirm-001:b4",
+          "quote": "问题：出动架次剖面任务的触发编排（每周4波次、8:00-24:00、60天）原文未给剖面标识，如何处置？用户回答：选择仅保留为补充需求——不建OperationProfile记录，保留在补充需求区。"
+        }
+      ]
+    },
+    {
+      "title": "日常作训任务执行次数限制",
+      "value": "单架飞机日常作训任务最小执行次数为18次，最大执行次数为28次；未达到最小执行次数时优先选择该飞机，达到最大执行次数后不再安排。",
+      "evidence": [
+        {
+          "source_id": "doc-1",
+          "block_id": "doc-1:word/document.xml:p35",
+          "quote": "同时，云鹰一型飞机在进行日常作训任务时，均设定了执行次数限制：单架飞机日常作训任务最小执行次数为18次，最大执行次数为28次。当云鹰一型飞机未达到最小执行次数时，优先选择该飞机执行任务；达到最大执行次数后，不再安排该飞机执行该任务。"
+        }
+      ]
+    },
+    {
+      "title": "保障性验证指标定义",
+      "value": "飞机完好率=每日历天结束时能工作飞机数量/实有飞机总数（24架），仿真时间点取均值；出动架次=任务剖面内从起飞状态成功转入任务执行状态的架次总和。",
+      "evidence": [
+        {
+          "source_id": "doc-1",
+          "block_id": "doc-1:word/document.xml:p41",
+          "quote": "飞机完好率指标定义为每日历天结束时处于能工作状态的飞机数量与实有飞机总数（24架）之比，并在仿真时间点上取均值。飞机出动架次指标定义为在任务剖面内从起飞状态成功转移至任务执行状态的飞机架次总和。"
+        }
+      ]
+    },
+    {
+      "title": "装备状态分类",
+      "value": "云鹰一型飞机状态分10类：空闲、飞行前检查、滑行、起飞、任务执行、降落、飞行后检查、再次出动准备（8类能工作），故障、维修（2类不能工作）。",
+      "evidence": [
+        {
+          "source_id": "doc-1",
+          "block_id": "doc-1:word/document.xml:p39",
+          "quote": "根据云鹰一型飞机的实际运行过程，可将云鹰一型飞机的状态分为10类：空闲状态、飞行前检查状态、滑行状态、起飞状态、任务执行状态、降落状态、飞行后检查状态、再次出动准备状态（以上8类属于能工作状态），以及故障状态和维修状态（以上2类属于不能工作状态）。"
+        }
+      ]
+    },
+    {
+      "title": "任务窗口（日常作训任务）",
+      "value": "任务开始时间9:00（第9小时），任务结束时间11:00（单次任务时长2小时）。",
+      "evidence": [
+        {
+          "source_id": "doc-1",
+          "block_id": "doc-1:word/document.xml:p20",
+          "quote": "9:00（第9 小时）"
+        },
+        {
+          "source_id": "doc-1",
+          "block_id": "doc-1:word/document.xml:p21",
+          "quote": "11:00"
+        }
+      ]
+    },
+    {
+      "title": "日常作训任务执行周期",
+      "value": "日常作训任务按计划每天执行，执行周期为1年。",
+      "evidence": [
+        {
+          "source_id": "doc-1",
+          "block_id": "doc-1:word/document.xml:p6",
+          "quote": "日常作训任务按计划每天执行，执行周期为1年"
+        }
+      ]
+    },
+    {
+      "title": "电气负载管理中心 MTBF 基线",
+      "value": "平均故障间隔时间（80%置信度）为666666飞行小时（与物项故障率1.5/百万飞行小时口径一致：1/1.5e-6≈666667）。",
+      "evidence": [
+        {
+          "source_id": "doc-3",
+          "block_id": "doc-3:word/document.xml:p3",
+          "quote": "平均故障间隔时间（80%置信度）为666666飞行小时"
+        }
+      ]
+    },
+    {
+      "title": "备件满足率与供应时间策略",
+      "value": "现场可更换件故障需更换备件：基层级备件满足率0.85、供应时间1小时；基地级备件满足率1、供应时间72小时。文档给出两种计算口径：均值计算（平均时长=1小时*85%+72小时*15%）与概率抽样计算（85%概率1小时、15%概率72小时）。该策略在45表字段字典中无对应表，暂记为补充需求。 用户决定：计算口径采用概率抽样（85%概率1小时、15%概率72小时）。 用户决定：计算口径采用概率抽样（85%概率1小时、15%概率72小时）。",
+      "evidence": [
+        {
+          "source_id": "doc-4",
+          "block_id": "doc-4:word/document.xml:p5",
+          "quote": "当云鹰一型飞机中的现场可更换件发生故障时，需更换备件：基层级备件满足率为0.85、供应时间1小时；基地级备件满足率为1、供应时间72小时。备件供应时长支持均值计算（平均时长 = 1小时*85% + 72小时*15%）和概率抽样计算（85%概率1小时、15%概率72小时）两种方式。"
+        },
+        {
+          "source_id": "user-confirm-001",
+          "block_id": "user-confirm-001:b6",
+          "quote": "问题：备件供应时长的计算口径采用哪种？用户回答：确定采用概率抽样——85%概率1小时、15%概率72小时。"
+        },
+        {
+          "source_id": "user-confirm-001",
+          "block_id": "user-confirm-001:b6",
+          "quote": "问题：备件供应时长的计算口径采用哪种？用户回答：确定采用概率抽样——85%概率1小时、15%概率72小时。"
+        }
+      ]
+    },
+    {
+      "title": "平均备件供应时长（均值口径）",
+      "value": "平均时长 = 1小时*85% + 72小时*15% = 11.65小时。",
+      "evidence": [
+        {
+          "source_id": "doc-4",
+          "block_id": "doc-4:word/document.xml:p5",
+          "quote": "均值计算（平均时长 = 1小时*85% + 72小时*15%）"
+        }
+      ]
+    },
+    {
+      "title": "班次配置“白班十二小时班次”",
+      "value": "仅给出班次配置编号名称；班次开始时刻、班次时长、班次组等定义未在文档中提供。 用户决定：保持待确认，等待后续补充班次定义。 用户决定：保持待确认，等待后续补充班次定义。",
+      "evidence": [
+        {
+          "source_id": "doc-4",
+          "block_id": "doc-4:word/document.xml:p9",
+          "quote": "班次配置编号为白班十二小时班次"
+        },
+        {
+          "source_id": "user-confirm-001",
+          "block_id": "user-confirm-001:b5",
+          "quote": "问题：班次“白班十二小时班次”仅有名称，无开始时刻/时长定义，如何处理？用户回答：选择保持待确认——记录名称与缺失说明，等待后续补充。"
+        },
+        {
+          "source_id": "user-confirm-001",
+          "block_id": "user-confirm-001:b5",
+          "quote": "问题：班次“白班十二小时班次”仅有名称，无开始时刻/时长定义，如何处理？用户回答：选择保持待确认——记录名称与缺失说明，等待后续补充。"
+        }
+      ]
+    },
+    {
+      "title": "物项级平均修复时间基线",
+      "value": "物项电气负载管理中心平均修复时间基线为1.2小时（与 ItemRepair 直接修理周转 1.2 小时一致）。",
+      "evidence": [
+        {
+          "source_id": "doc-5",
+          "block_id": "doc-5:word/document.xml:p3",
+          "quote": "物项电气负载管理中心（平均修复时间基线为1.2小时）"
+        }
+      ]
+    },
+    {
+      "title": "预防维修站点执行规则（二十五飞行小时定检）",
+      "value": "预防维修二十五飞行小时定检针对云鹰一型飞机在站点东岭机场基层保障站的预防维修周转为2 小时，作业引用为二十五飞行小时定检作业，周转时间分布为二十五飞行小时定检时长分布。",
+      "evidence": [
+        {
+          "source_id": "doc-5",
+          "block_id": "doc-5:word/document.xml:p71",
+          "quote": "预防维修二十五飞行小时定检针对云鹰一型飞机在站点东岭机场基层保障站的预防维修周转为2 小时"
+        }
+      ]
+    },
+    {
+      "title": "分布参数语义说明（表3）",
+      "value": "固定分布参数1为固定值；指数分布参数1为均值；对数正态分布参数1为算术均值、参数2为算术标准差，均已标明单位。",
+      "evidence": [
+        {
+          "source_id": "doc-5",
+          "block_id": "doc-5:word/document.xml:p109",
+          "quote": "表 3 仿真时间分布定义表（参数说明：固定分布参数1为固定值；指数分布参数1为均值；对数正态分布参数1为算术均值、参数2为算术标准差，均已标明单位）"
+        }
+      ]
+    },
+    {
+      "title": "分布参数语义说明（表6）",
+      "value": "正态分布与对数正态分布的参数1均为算术均值、参数2均为算术标准差，单位均为小时。",
+      "evidence": [
+        {
+          "source_id": "doc-5",
+          "block_id": "doc-5:word/document.xml:p309",
+          "quote": "三、各周期定检周转时间分布定义（参数说明：正态分布与对数正态分布的参数1均为算术均值、参数2均为算术标准差，单位均为小时）："
+        }
+      ]
+    },
+    {
+      "title": "其余作业层级与类别",
+      "value": "各周期定检作业的类别代码均为预防性维修类别；三百飞行小时定检作业、一年日历定检作业、一百发动机小时定检作业、整机更换子件排故作业、成品件更换修理作业层级为基地保障层级，其余作业为基层保障层级。",
+      "evidence": [
+        {
+          "source_id": "doc-5",
+          "block_id": "doc-5:word/document.xml:p182",
+          "quote": "【补充：其余作业定义与各周期定检站点执行规则】"
+        }
+      ]
+    },
+    {
+      "title": "用户决定记录：3个物项故障率保持缺失待确认",
+      "value": "高温泵控制器、液压柱塞泵、其他系统综合件的故障率（Item.FRT，必填字段）文档未提供；用户决定不编造数值，保持缺失待确认并列入台账缺失项。",
+      "evidence": [
+        {
+          "source_id": "user-confirm-001",
+          "block_id": "user-confirm-001:b3",
+          "quote": "问题：高温泵控制器、液压柱塞泵、其他系统综合件3个物项的故障率（Item.FRT，必填字段）文档未提供，如何处理？用户回答：选择保持缺失待确认——不编造数值，3个物项的故障率保持待确认并列入台账缺失项。"
+        }
+      ]
+    }
+  ],
+  "review": []
+}
