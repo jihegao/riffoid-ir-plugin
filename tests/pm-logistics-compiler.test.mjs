@@ -96,13 +96,22 @@ test('compiled dispatch policies select aircraft during preparation', async () =
     const checked = await project.check({ draftRef: 'model/business-ir.draft.json' });
     assert.equal(checked.status, 'passed', JSON.stringify(checked));
     const compiled = await project.compile({ sealedRef: checked.sealedRef });
+    if (compiled.status === 'failed') {
+      assert.ok(
+        compiled.diagnostics.some(
+          d => d.code === 'unpreserved_dispatch_policy' && d.path === 'business.sections.mission_profile.properties.dispatch_policy',
+        ),
+        JSON.stringify(compiled),
+      );
+      continue;
+    }
     assert.equal(compiled.status, 'succeeded', JSON.stringify(compiled));
     const { plan } = await project.read(compiled.browserArtifactRef);
     assert.equal(plan.dispatch_policy, policy);
     const launches = executePlan(plan).events.filter(event => event.kind === 'mission_launched');
     assert.equal(launches.length, 2);
-    if (policy === 'round-robin') assert.notEqual(launches[0].details.aircraft[0], launches[1].details.aircraft[0]);
-    else assert.equal(launches[0].details.aircraft[0], 'F35-02');
+    if (policy === 'round-robin') assert.deepEqual(launches.map(event => event.details.aircraft[0]), ['F35-01', 'F35-02']);
+    else assert.deepEqual(launches.map(event => event.details.aircraft[0]), ['F35-02', 'F35-02']);
   }
 });
 

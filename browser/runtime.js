@@ -73,8 +73,9 @@ export function planDiagnostics(plan) {
   const diagnostics = [];
   const reject = (path, message) => diagnostics.push({ code: 'unsupported_browser_plan', stage: 'browser-capability', path, message });
   if (!plan || typeof plan !== 'object') { reject('plan', 'Plan object required'); return diagnostics; }
-  if (![RELIABILITY_POLICY, CALENDAR_RELIABILITY_POLICY, DISTRIBUTION_RELIABILITY_POLICY].includes(plan.reliability_policy)) {
-    reject('plan.reliability_policy', 'Requires a supported fused reliability policy; legacy plan.components is unsupported');
+  const isFused = plan.reliability_policy != null;
+  if (isFused && ![RELIABILITY_POLICY, CALENDAR_RELIABILITY_POLICY, DISTRIBUTION_RELIABILITY_POLICY].includes(plan.reliability_policy)) {
+    reject('plan.reliability_policy', 'Requires a supported fused reliability policy or omitted reliability_policy for legacy plans');
     return diagnostics;
   }
   for (const [key, expected] of Object.entries({ plan_version: 'aircraft-support-plan/v1alpha2', domain: 'aircraft-support',
@@ -86,8 +87,10 @@ export function planDiagnostics(plan) {
     reject('plan.duration_minutes', `Bounded horizon in [1,${MAX_HORIZON_MINUTES}] required`);
   }
   if (plan.natural_completion_enabled) reject('plan.natural_completion_enabled', 'Only duration stop is supported');
-  if (plan.failure_exposure_policy !== undefined && plan.failure_exposure_policy !== EXPOSURE_POLICY_STANDBY) {
-    reject('plan.failure_exposure_policy', `Only ${EXPOSURE_POLICY_STANDBY} may be declared; omit the field for flight-only exposure`);
+  if (plan.failure_exposure_policy !== undefined && (!isFused || plan.failure_exposure_policy !== EXPOSURE_POLICY_STANDBY)) {
+    reject('plan.failure_exposure_policy', isFused
+      ? `Only ${EXPOSURE_POLICY_STANDBY} may be declared; omit the field for flight-only exposure`
+      : 'Failure exposure policy requires a fused reliability policy');
   }
   if (plan.dispatch_policy !== undefined && plan.dispatch_policy !== null && !['default', 'round-robin', 'min-flight-hours'].includes(plan.dispatch_policy)) {
     reject('plan.dispatch_policy', 'Unsupported dispatch_policy; expected default, round-robin, or min-flight-hours');
@@ -99,15 +102,41 @@ export function planDiagnostics(plan) {
   for (const key of ['aircraft', 'missions', 'activities', 'resource_nodes']) {
     if (!Array.isArray(plan[key]) || !plan[key].length || plan[key].length > 100) reject(`plan.${key}`, 'Requires 1–100 entries');
   }
-  if (!Array.isArray(plan.components) || plan.components.length) reject('plan.components', 'Fused reliability Plan must not carry legacy components');
-  for (const key of ['component_groups', 'component_instances']) {
-    if (!Array.isArray(plan[key]) || !plan[key].length) reject(`plan.${key}`, 'Fused reliability Plan requires a nonempty table');
+  if (isFused) {
+    if (!Array.isArray(plan.components) || plan.components.length) reject('plan.components', 'Fused reliability Plan must not carry legacy components');
+    for (const key of ['component_groups', 'component_instances']) {
+      if (!Array.isArray(plan[key]) || !plan[key].length) reject(`plan.${key}`, 'Fused reliability Plan requires a nonempty table');
+    }
+  } else {
+    if (!Array.isArray(plan.components) || !plan.components.length || plan.components.length > 100) {
+      reject('plan.components', 'Legacy Plan requires 1–100 components');
+    }
+    for (const key of ['component_groups', 'component_instances']) {
+      if (Array.isArray(plan[key]) && plan[key].length) {
+        reject(`plan.${key}`, 'Legacy Plan must not carry fused reliability tables without reliability_policy');
+      }
+    }
+    if (plan.failure_clocks !== undefined) reject('plan.failure_clocks', 'Failure clocks require a fused reliability policy');
+    if (plan.failure_models !== undefined) reject('plan.failure_models', 'Failure models require a fused reliability policy');
   }
   if (diagnostics.length) return diagnostics;
   plan.aircraft.forEach((item, i) => {
     if (item.index !== i || item.initial_state !== 'available') reject(`plan.aircraft[${i}]`, 'Contiguous indexes and available initial state required');
   });
-  const groups = plan.component_groups, instances = plan.component_instances;
+  if (!isFused) {
+    plan.components.forEach((item, i) => {
+      if (!Number.isFinite(item.failure_rate_per_hour) || item.failure_rate_per_hour < 0) reject(`plan.components[${i}]`, 'Failure rate must be a nonnegative finite hourly rate');
+      if (item.index !== i || !Number.isInteger(item.quantity) || item.quantity < 1 || !Number.isInteger(item.failure_threshold) || item.failure_threshold < 0) {
+        reject(`plan.components[${i}]`, 'Contiguous indexes, positive quantity and nonnegative failure_threshold required');
+      }
+      const repair = item.repair_activity_index;
+      if (item.failure_rate_per_hour > 0 && !(Number.isInteger(repair) && repair >= 0 && plan.activities[repair]?.kind === 'repair')) {
+        reject(`plan.components[${i}]`, 'A positive failure rate requires a compiled repair activity');
+      }
+      if (repair !== -1 && plan.activities[repair]?.kind !== 'repair') reject(`plan.components[${i}]`, 'Repair activity index is invalid');
+    });
+  }
+  const groups = isFused ? plan.component_groups : [], instances = isFused ? plan.component_instances : [];
   const groupIds = new Set();
   groups.forEach((group, i) => {
     const path = `plan.component_groups[${i}]`;
@@ -237,9 +266,11 @@ export function executePlan(plan, { seed = 0 } = {}) {
   if (!Number.isSafeInteger(seed) || seed < 0) diagnostics.push({ code: 'invalid_seed', stage: 'run', message: 'seed must be a nonnegative safe integer' });
   if (diagnostics.length) throw Object.assign(new Error(diagnostics[0].message), { diagnostics });
   const rng = pythonRandom(seed);
-  const standbyExposure = plan.failure_exposure_policy === EXPOSURE_POLICY_STANDBY;
+  const isFused = plan.reliability_policy != null;
+  const standbyExposure = isFused && plan.failure_exposure_policy === EXPOSURE_POLICY_STANDBY;
   const aircraft = plan.aircraft.map(a => ({ ...a, state: a.initial_state, prepared: new Set(), current: null,
     returnTime: null, operationsDay: null, dailyTakeoffs: 0, totalLandings: 0, group: '', lastMission: null, postflightRequired: false, postflightDue: false,
+    failureRemaining: new Map(), componentFailures: new Map(), failedComponent: null,
     inFlightFailure: false, reliabilityStates: new Map(), failedReliabilityInstance: null }));
   const missions = plan.missions.map(() => ({ status: 'scheduled', assigned: [], failed: new Set(), actualStart: null, delay: 0, successEvaluated: false, succeeded: false }));
   const resources = plan.resource_nodes.map(node => {
@@ -308,29 +339,56 @@ export function executePlan(plan, { seed = 0 } = {}) {
   };
   const matches = (a, model) => !model || [a.model, a.aircraft_type].includes(model);
   const missionId = i => i === null ? null : plan.missions[i].mission_id;
-  const reliabilityGroupMembers = plan.component_groups.map(() => []);
+  const legacyChildren = new Map();
+  if (!isFused) {
+    for (const component of plan.components) {
+      const list = legacyChildren.get(component.parent_index) ?? [];
+      list.push(component.index);
+      legacyChildren.set(component.parent_index, list);
+    }
+  }
+  const legacyFailureComponents = isFused
+    ? []
+    : aircraft.map((_, ai) => plan.components.filter(c => c.failure_rate_per_hour > 0 && c.aircraft_indexes.includes(ai)).map(c => c.index));
+  const sampleLegacyFailure = component => {
+    let best = Infinity;
+    for (let quantity = 0; quantity < component.quantity; quantity++) best = Math.min(best, rng.expovariate(component.failure_rate_per_hour) * 60);
+    return best;
+  };
+  if (!isFused) {
+    for (let ai = 0; ai < aircraft.length; ai++) {
+      for (const component of plan.components) {
+        if (!(component.failure_rate_per_hour > 0)) continue;
+        const sampled = sampleLegacyFailure(component);
+        if (component.aircraft_indexes.includes(ai)) aircraft[ai].failureRemaining.set(component.index, sampled);
+      }
+    }
+  }
+  const reliabilityGroupMembers = isFused ? plan.component_groups.map(() => []) : [];
   const reliabilityLocalIndexes = new Map();
   const reliabilityInstancesByAircraft = aircraft.map(() => []);
   const reliabilityChildren = new Map();
-  for (const instance of plan.component_instances) {
-    const members = reliabilityGroupMembers[instance.group_index];
-    reliabilityLocalIndexes.set(instance.index, members.length);
-    members.push(instance.index);
-  }
-  for (const group of plan.component_groups) {
-    if (group.parent_group_index < 0) continue;
-    const parent = plan.component_instances[reliabilityGroupMembers[group.index][0]]?.parent_instance_index;
-    if (parent >= 0) {
-      const list = reliabilityChildren.get(parent) ?? [];
-      if (!list.includes(group.index)) list.push(group.index);
-      reliabilityChildren.set(parent, list);
-    }
-  }
-  reliabilityInstancesByAircraft.forEach((list, ai) => {
+  if (isFused) {
     for (const instance of plan.component_instances) {
-      if (plan.component_groups[instance.group_index].aircraft_indexes.includes(ai)) list.push(instance.index);
+      const members = reliabilityGroupMembers[instance.group_index];
+      reliabilityLocalIndexes.set(instance.index, members.length);
+      members.push(instance.index);
     }
-  });
+    for (const group of plan.component_groups) {
+      if (group.parent_group_index < 0) continue;
+      const parent = plan.component_instances[reliabilityGroupMembers[group.index][0]]?.parent_instance_index;
+      if (parent >= 0) {
+        const list = reliabilityChildren.get(parent) ?? [];
+        if (!list.includes(group.index)) list.push(group.index);
+        reliabilityChildren.set(parent, list);
+      }
+    }
+    reliabilityInstancesByAircraft.forEach((list, ai) => {
+      for (const instance of plan.component_instances) {
+        if (plan.component_groups[instance.group_index].aircraft_indexes.includes(ai)) list.push(instance.index);
+      }
+    });
+  }
   aircraft.forEach((a, ai) => {
     const states = new Map();
     for (const instanceIndex of reliabilityInstancesByAircraft[ai]) {
@@ -415,10 +473,25 @@ export function executePlan(plan, { seed = 0 } = {}) {
     return healthy;
   }
   function aircraftHealthy(ai) {
+    if (!isFused) return true;
     const memo = new Map();
     return plan.component_groups.every(group => group.parent_group_index !== -1 || !group.aircraft_indexes.includes(ai)
       || groupHealthy(ai, group.index, memo));
   }
+  function legacyReachesRoot(ai, failed) {
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (let i = plan.components.length - 1; i >= 0; i--) {
+        const component = plan.components[i];
+        if (failed.has(component.index) || !component.aircraft_indexes.includes(ai)) continue;
+        const failedChildren = (legacyChildren.get(component.index) ?? []).filter(child => failed.has(child)).length;
+        if (failedChildren >= component.failure_threshold && failedChildren) { failed.add(component.index); changed = true; }
+      }
+    }
+    return plan.components.some(component => failed.has(component.index) && component.parent_index < 0 && component.aircraft_indexes.includes(ai));
+  }
+  const hasFailureProcess = instance => Boolean(plan.failure_models && Object.hasOwn(plan.failure_models, instance.instance_template_id)) || instance.failure_rate_per_hour > 0;
   const repairActivityFor = instanceIndex => {
     const instance = plan.component_instances[instanceIndex], group = plan.component_groups[instance.group_index];
     const activityIndex = instance.repair_activity_index >= 0 ? instance.repair_activity_index : group.repair_activity_index;
@@ -432,7 +505,7 @@ export function executePlan(plan, { seed = 0 } = {}) {
   for (let ai = 0; ai < aircraft.length; ai++) {
     for (const instanceIndex of reliabilityInstancesByAircraft[ai]) {
       const instance = plan.component_instances[instanceIndex];
-      if (!(instance.failure_rate_per_hour > 0)) continue;
+      if (!hasFailureProcess(instance)) continue;
       aircraft[ai].reliabilityStates.get(instanceIndex).remainingExposure = sampleReliability(instanceIndex);
     }
   }
@@ -452,26 +525,34 @@ export function executePlan(plan, { seed = 0 } = {}) {
       a.prepared.add(job.mission); a.current = job.mission; a.state = 'mission_ready';
       emit('preflight_completed', 'mission.preflight-complete', a.tail_number, { mission_id: missionId(job.mission) });
     } else if (job.kind === 'repair') {
-      const instanceIndex = job.reliabilityInstance;
-      const state = a.reliabilityStates.get(instanceIndex);
-      if (!state) throw new Error(`repair job ${job.id} targets unknown reliability instance ${instanceIndex}`);
-      state.remainingExposure = sampleReliability(instanceIndex);
-      if (state.modeStates && state.failedMode) {
-        const m = state.modeStates.find(item => item.mode_id === state.failedMode.mode_id);
-        if (m) m.remainingExposure = m.failure_rate_per_hour > 0 ? rng.expovariate(m.failure_rate_per_hour) * 60 : Infinity;
-      }
-      state.failed = false; state.failedAt = null; state.failedMode = null; state.repairing = false; state.repairRemaining = 0; state.exposurePaused = false;
-      state.resumeExposureAt = minute + 1;
-      const next = nextReliabilityFailure(job.aircraft);
-      a.failedReliabilityInstance = next;
-      a.inFlightFailure = next != null;
-      if (next != null) {
-        a.state = 'maintenance';
-        createReliabilityRepairJob(job.aircraft, job.mission, next);
-      } else {
+      if (!isFused) {
         a.state = 'available';
+        if (job.component != null) a.failureRemaining.set(job.component, sampleLegacyFailure(plan.components[job.component]));
+        a.failedComponent = null; a.componentFailures.clear(); a.inFlightFailure = false;
+        emit('repair_completed', 'maintenance.repair-complete', a.tail_number, {
+          component_id: job.component == null ? null : plan.components[job.component].component_id });
+      } else {
+        const instanceIndex = job.reliabilityInstance;
+        const state = a.reliabilityStates.get(instanceIndex);
+        if (!state) throw new Error(`repair job ${job.id} targets unknown reliability instance ${instanceIndex}`);
+        state.remainingExposure = sampleReliability(instanceIndex);
+        if (state.modeStates && state.failedMode) {
+          const m = state.modeStates.find(item => item.mode_id === state.failedMode.mode_id);
+          if (m) m.remainingExposure = m.failure_rate_per_hour > 0 ? rng.expovariate(m.failure_rate_per_hour) * 60 : Infinity;
+        }
+        state.failed = false; state.failedAt = null; state.failedMode = null; state.repairing = false; state.repairRemaining = 0; state.exposurePaused = false;
+        state.resumeExposureAt = minute + 1;
+        const next = nextReliabilityFailure(job.aircraft);
+        a.failedReliabilityInstance = next;
+        a.inFlightFailure = next != null;
+        if (next != null) {
+          a.state = 'maintenance';
+          createReliabilityRepairJob(job.aircraft, job.mission, next);
+        } else {
+          a.state = 'available';
+        }
+        emit('repair_completed', 'maintenance.repair-complete', a.tail_number, reliabilityDetails(instanceIndex));
       }
-      emit('repair_completed', 'maintenance.repair-complete', a.tail_number, reliabilityDetails(instanceIndex));
     } else if (job.kind === 'preventive') {
       const cycle = plan.preventive_cycles[job.preventiveCycle];
       const next = pmNextState[job.preventiveCycle];
@@ -526,6 +607,31 @@ export function executePlan(plan, { seed = 0 } = {}) {
   function returnAircraft(ai, early) {
     const a = aircraft[ai], mi = a.current;
     a.totalLandings += 1;
+    if (!isFused) {
+      const failed = a.inFlightFailure || a.componentFailures.size;
+      a.postflightRequired = true;
+      if (failed) {
+        a.state = 'maintenance';
+        if (a.inFlightFailure) failedSorties++;
+        const componentIndex = a.failedComponent ?? [...a.componentFailures.entries()].sort((x, y) => x[1] - y[1] || x[0] - y[0])[0][0];
+        const component = plan.components[componentIndex];
+        if (component.repair_activity_index < 0) throw new Error(`no repair activity for component ${component.component_id}`);
+        createJob(ai, plan.activities[component.repair_activity_index], 'repair', mi, null, null, { component: componentIndex });
+        if (mi != null && a.inFlightFailure) {
+          const state = missions[mi];
+          state.failed.add(ai);
+          if (state.assigned.filter(index => !state.failed.has(index)).length < plan.missions[mi].min_required_aircraft) state.status = 'failed';
+        }
+        emit(early ? 'mission_failed_returned' : 'mission_returned_with_component_failure', 'failure.return-and-create-repair', a.tail_number,
+          { mission_id: missionId(mi), component_id: component.component_id }, component.source_path);
+      } else {
+        a.state = 'available'; completed++;
+      }
+      a.current = null; a.returnTime = null;
+      if (mi != null && missions[mi].status === 'launched' && aircraft.every(item => item.state !== 'flying' || item.current !== mi)) missions[mi].status = 'completed';
+      if (!failed) emit('mission_returned', 'mission.return', a.tail_number, { mission_id: missionId(mi) });
+      return;
+    }
     const failedStates = [...a.reliabilityStates].filter(([, state]) => state.failed).map(([instanceIndex]) => instanceIndex);
     const failed = a.inFlightFailure || failedStates.length;
     a.postflightRequired = true;
@@ -630,7 +736,7 @@ export function executePlan(plan, { seed = 0 } = {}) {
         } else {
           let remaining = state.remainingExposure;
           if (!Number.isFinite(remaining)) {
-            if (!(instance.failure_rate_per_hour > 0)) continue;
+            if (!hasFailureProcess(instance)) continue;
             remaining = sampleReliability(instanceIndex);
           }
           remaining -= 1;
@@ -782,8 +888,30 @@ export function executePlan(plan, { seed = 0 } = {}) {
           }
         }
       });
-      reliabilityFailures();
-      startGroundRepairs();
+      if (!isFused) {
+        aircraft.forEach((a, ai) => {
+          if (a.state !== 'flying' || a.inFlightFailure) return;
+          for (const componentIndex of legacyFailureComponents[ai]) {
+            if (a.componentFailures.has(componentIndex)) continue;
+            const component = plan.components[componentIndex];
+            let remaining = a.failureRemaining.get(componentIndex);
+            if (remaining == null) remaining = sampleLegacyFailure(component);
+            remaining -= 1;
+            a.failureRemaining.set(componentIndex, remaining);
+            if (remaining > 0) continue;
+            a.componentFailures.set(componentIndex, minute); lruFailures++;
+            emit('component_failed', 'failure.flight-exposure-countdown', a.tail_number, { component_id: component.component_id }, component.source_path);
+            if (!legacyReachesRoot(ai, new Set(a.componentFailures.keys()))) continue;
+            a.failedComponent = componentIndex; a.inFlightFailure = true; inFlightFailures++;
+            emit('aircraft_failed', 'failure.tree-root-propagation', a.tail_number, { component_id: component.component_id }, component.source_path);
+            returnAircraft(ai, true);
+            break;
+          }
+        });
+      } else {
+        reliabilityFailures();
+        startGroundRepairs();
+      }
     },
     operations_postflight_before_preparation: () => postflight(),
     operations_postflight_after_dispatch: () => postflight(),
@@ -901,10 +1029,16 @@ export function executePlan(plan, { seed = 0 } = {}) {
         job.usedPersonnel = reqP; job.usedEquipment = reqE;
         job.state = 'running'; job.remaining = step.duration_minutes; job.started ??= minute;
         if (job.kind === 'repair' && job.step === activity.steps.length - 1) {
-          const duration = job.nff && job.nffTurnaround > 0 ? job.nffTurnaround : repairDurationFor(job.reliabilityInstance);
-          if (duration > 0) job.remaining = duration;
-          const state = aircraft[job.aircraft].reliabilityStates.get(job.reliabilityInstance);
-          if (state) state.repairRemaining = Math.max(0, job.remaining);
+          if (!isFused) {
+            if (job.component != null && plan.components[job.component].repair_duration_minutes > 0) {
+              job.remaining = plan.components[job.component].repair_duration_minutes;
+            }
+          } else {
+            const duration = job.nff && job.nffTurnaround > 0 ? job.nffTurnaround : repairDurationFor(job.reliabilityInstance);
+            if (duration > 0) job.remaining = duration;
+            const state = aircraft[job.aircraft].reliabilityStates.get(job.reliabilityInstance);
+            if (state) state.repairRemaining = Math.max(0, job.remaining);
+          }
         }
         emit('operations_step_started', 'work.serial-step-start', job.id, { step_index: step.index, activity_code: step.code });
       }

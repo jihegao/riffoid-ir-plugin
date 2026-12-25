@@ -7,9 +7,11 @@ const load = async path => JSON.parse(await readFile(new URL(path, import.meta.u
 const legacy = await load('../acceptance/results/pi-web/baseline-plan.json');
 const fused = await load('./fixtures/reliability/fused-k-out-of-n-plan.json');
 
-test('legacy Plan is explicitly rejected by diagnostics and execution', () => {
-  assert.ok(planDiagnostics(legacy).some(diagnostic => diagnostic.path === 'plan.reliability_policy'));
-  assert.throws(() => executePlan(legacy), /legacy plan\.components is unsupported/);
+test('legacy Plan is accepted and executed alongside fused Plans', () => {
+  assert.deepEqual(planDiagnostics(legacy), []);
+  const result = executePlan(legacy, { seed: 0 });
+  assert.equal(result.stopReason, 'duration');
+  assert.equal(result.metrics.launched_sorties, 2);
 });
 
 test('current compiler fused Plan is recognized and its repair activity format is accepted', () => {
@@ -41,7 +43,7 @@ test('missing fused fields are rejected', () => {
 
   const withoutPolicy = structuredClone(fused);
   delete withoutPolicy.reliability_policy;
-  assert.ok(planDiagnostics(withoutPolicy).some(diagnostic => diagnostic.path === 'plan.reliability_policy'));
+  assert.ok(planDiagnostics(withoutPolicy).some(diagnostic => diagnostic.path === 'plan.component_groups'));
 
   const emptyGroups = structuredClone(fused);
   emptyGroups.component_groups = [];

@@ -44,5 +44,17 @@ export function businessBrowserDiagnostics(business, plan) {
   for (const [name, section] of Object.entries(sections)) {
     visit(section, `business.sections.${name}`);
   }
+  const requestedDispatch = sections?.mission_profile?.properties?.dispatch_policy;
+  if (typeof requestedDispatch === 'string') {
+    const trimmed = requestedDispatch.trim();
+    if (trimmed && trimmed !== 'default' && plan?.dispatch_policy !== trimmed) {
+      diagnostics.push({
+        code: 'unpreserved_dispatch_policy',
+        stage: 'browser-capability',
+        path: 'business.sections.mission_profile.properties.dispatch_policy',
+        message: `Compiler did not preserve mission_profile.properties.dispatch_policy (${trimmed}) in the compiled Plan; refusing to fall back to default dispatch.`,
+      });
+    }
+  }
   return diagnostics;
 }

@@ -29,3 +29,15 @@ test('browser rejects unsupported high-level fields instead of silently dropping
   model.payload.sections.equipment_tree.collections.components[0].definition.failure_modes = [];
   assert.deepEqual(businessBrowserDiagnostics(model), []);
 });
+
+test('browser rejects unpreserved non-default dispatch_policy instead of falling back silently', () => {
+  for (const policy of ['round-robin', 'min-flight-hours']) {
+    const model = { payload: { sections: { mission_profile: { properties: { dispatch_policy: policy } } } } };
+    const missing = businessBrowserDiagnostics(model, {});
+    assert.equal(missing[0]?.code, 'unpreserved_dispatch_policy');
+    assert.equal(missing[0]?.path, 'business.sections.mission_profile.properties.dispatch_policy');
+    assert.deepEqual(businessBrowserDiagnostics(model, { dispatch_policy: policy }), []);
+  }
+  const defaultModel = { payload: { sections: { mission_profile: { properties: { dispatch_policy: 'default' } } } } };
+  assert.deepEqual(businessBrowserDiagnostics(defaultModel, {}), []);
+});

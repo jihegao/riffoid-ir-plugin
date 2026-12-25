@@ -4,7 +4,7 @@
   "input": {
     "file": "business-ir.json",
     "version": "aircraft-business-ir/v1",
-    "business_fingerprint": "bfaaf58411eb333f0cbc4b5a27034c9384d9b95fa612b188548f9cb0c14f8dae",
+    "business_fingerprint": "58bc6d1abdc3339a071e387bd359ce92d7f22e57204182e30d991fc0e6b1e0de",
     "domain_pack": "aircraft-support-pack/v0.1",
     "compiler_version": "sim-engine-compiler==0.1.0",
     "semantic_profile": "legacy-minute-v1",
