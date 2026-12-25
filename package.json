@@ -39,7 +39,8 @@
       "./extensions/riffoid-ir/index.js"
     ],
     "skills": [
-      "./skills/riffoid-ir"
+      "./skills/riffoid-ir",
+      "./skills/riffoid-ir-extract"
     ]
   },
   "piWeb": {
