@@ -1,0 +1,1442 @@
+{
+  "MissionType": {
+    "collection": "mission_types",
+    "grain": "一个任务类型",
+    "relationship": "任务类型可被多条剖面记录引用。时长分布关联 TimeDistributions；比例按本表的任务时长口径解释。",
+    "fields": {
+      "MTID": {
+        "name": "mission_type_id",
+        "meaning": "任务类型标识",
+        "metadata": "文本 · 索引"
+      },
+      "DESCR": {
+        "name": "description",
+        "meaning": "任务说明",
+        "metadata": "文本"
+      },
+      "DURN": {
+        "name": "duration",
+        "meaning": "任务时长",
+        "metadata": "小数 · 小时 · 必填"
+      },
+      "DURND": {
+        "name": "duration_distribution_id",
+        "meaning": "任务时长分布",
+        "metadata": "文本"
+      },
+      "NOS": {
+        "name": "standard_aircraft_count",
+        "meaning": "标准装备数",
+        "metadata": "整数 · 必填"
+      },
+      "MNOS": {
+        "name": "minimum_aircraft_count",
+        "meaning": "最低装备数",
+        "metadata": "整数 · 必填"
+      },
+      "NOPER": {
+        "name": "advance_notice",
+        "meaning": "预告提前量",
+        "metadata": "小数 · 小时"
+      },
+      "MSUCPT": {
+        "name": "success_point",
+        "meaning": "成功点",
+        "metadata": "小数"
+      },
+      "TFOUT": {
+        "name": "outbound_ratio",
+        "meaning": "去程时长比例",
+        "metadata": "小数"
+      },
+      "TFRET": {
+        "name": "return_ratio",
+        "meaning": "回程时长比例",
+        "metadata": "小数"
+      }
+    }
+  },
+  "MissionSystem": {
+    "collection": "mission_equipment_requirements",
+    "grain": "任务类型 × 可用装备类型",
+    "relationship": "MTID 指向 MissionType.MTID，SID 指向 System.SID。装备需求保留类型与数量的组合。",
+    "fields": {
+      "MTID": {
+        "name": "mission_type_id",
+        "meaning": "任务类型",
+        "metadata": "文本 · 索引"
+      },
+      "SID": {
+        "name": "system_id",
+        "meaning": "装备类型",
+        "metadata": "文本 · 索引"
+      },
+      "PRI": {
+        "name": "priority",
+        "meaning": "装备类型优先序",
+        "metadata": "整数"
+      },
+      "NOS": {
+        "name": "standard_aircraft_count",
+        "meaning": "标准装备数",
+        "metadata": "整数"
+      },
+      "MNOS": {
+        "name": "minimum_aircraft_count",
+        "meaning": "最低装备数",
+        "metadata": "整数"
+      }
+    }
+  },
+  "OperationProfile": {
+    "collection": "operation_profile_entries",
+    "grain": "任务剖面中的一条触发定义",
+    "relationship": "SPRID 可引用另一剖面或 MissionType.MTID。PRID 可由多行共享，层级、时间基准和触发方式共同决定任务发生。",
+    "fields": {
+      "PRID": {
+        "name": "profile_id",
+        "meaning": "剖面标识",
+        "metadata": "文本 · 索引"
+      },
+      "SPRID": {
+        "name": "child_profile_or_mission_id",
+        "meaning": "子剖面或任务类型",
+        "metadata": "文本 · 索引"
+      },
+      "STIM": {
+        "name": "start_time",
+        "meaning": "起始时刻",
+        "metadata": "小数 · 小时 · 索引"
+      },
+      "ITYPE": {
+        "name": "trigger_type",
+        "meaning": "触发类型",
+        "metadata": "文本"
+      },
+      "IQTY": {
+        "name": "trigger_count",
+        "meaning": "触发次数",
+        "metadata": "整数"
+      },
+      "IQTYD": {
+        "name": "trigger_count_distribution_id",
+        "meaning": "次数分布",
+        "metadata": "文本"
+      },
+      "IPER": {
+        "name": "trigger_period",
+        "meaning": "触发编排周期",
+        "metadata": "小数 · 小时"
+      }
+    }
+  },
+  "Operations": {
+    "collection": "operations_assignments",
+    "grain": "执行单位或站点的任务剖面",
+    "relationship": "USTID 可引用 Unit.UNID、Station.STID 或 UnitGroup.UGID；PRID 引用一组同名 OperationProfile 行。",
+    "fields": {
+      "USTID": {
+        "name": "unit_or_station_id",
+        "meaning": "执行单位、组或站点",
+        "metadata": "文本 · 索引"
+      },
+      "PRID": {
+        "name": "profile_id",
+        "meaning": "剖面标识",
+        "metadata": "文本 · 必填"
+      }
+    }
+  },
+  "Unit": {
+    "collection": "units",
+    "grain": "一个执行单位",
+    "relationship": "STID 引用 Station.STID。单位标识可用于任务分派与装备配置。",
+    "fields": {
+      "UNID": {
+        "name": "unit_id",
+        "meaning": "单位标识",
+        "metadata": "文本 · 索引"
+      },
+      "DESCR": {
+        "name": "description",
+        "meaning": "说明",
+        "metadata": "文本"
+      },
+      "STID": {
+        "name": "station_id",
+        "meaning": "所属站点",
+        "metadata": "文本 · 必填"
+      }
+    }
+  },
+  "System": {
+    "collection": "systems",
+    "grain": "系统定义",
+    "relationship": "SID 标识系统。BSID 和 CBSID 都引用 System.SID，有各自的配置语义。",
+    "fields": {
+      "SID": {
+        "name": "system_id",
+        "meaning": "系统标识",
+        "metadata": "文本 · 索引"
+      },
+      "DESCR": {
+        "name": "description",
+        "meaning": "说明",
+        "metadata": "文本"
+      },
+      "FRT": {
+        "name": "failure_rate",
+        "meaning": "故障率",
+        "metadata": "小数 · 每百万 OPID"
+      },
+      "OPID": {
+        "name": "operating_basis",
+        "meaning": "计量基准",
+        "metadata": "文本"
+      },
+      "GSID": {
+        "name": "system_group_id",
+        "meaning": "系统组",
+        "metadata": "文本"
+      },
+      "BSID": {
+        "name": "base_system_id",
+        "meaning": "基础系统",
+        "metadata": "文本"
+      },
+      "CBSID": {
+        "name": "configuration_base_system_id",
+        "meaning": "配置基础系统",
+        "metadata": "文本"
+      }
+    }
+  },
+  "SystemDeployment": {
+    "collection": "system_deployments",
+    "grain": "装备类型 × 执行单位或站点",
+    "relationship": "SID 引用 System.SID。USTID 可为 Unit.UNID 或 Station.STID。成组配置的数量和初始使用量需分别处理。",
+    "fields": {
+      "SID": {
+        "name": "system_id",
+        "meaning": "装备类型",
+        "metadata": "文本 · 索引"
+      },
+      "USTID": {
+        "name": "unit_or_station_id",
+        "meaning": "单位或站点",
+        "metadata": "文本 · 索引"
+      },
+      "QTYPS": {
+        "name": "quantity_per_location",
+        "meaning": "每单位或站点装备数",
+        "metadata": "整数 · 必填"
+      },
+      "UTIL": {
+        "name": "utilization_rate",
+        "meaning": "使用强度",
+        "metadata": "小数 · 1/Hour · 必填"
+      },
+      "PLID": {
+        "name": "prelife_id",
+        "meaning": "初始使用量配置",
+        "metadata": "文本"
+      }
+    }
+  },
+  "Prelife": {
+    "collection": "prelife_profiles",
+    "grain": "物料初始使用量配置",
+    "relationship": "MID 可引用系统、物项、位置或通配。SystemDeployment.PLID 可选用相应配置。",
+    "fields": {
+      "PLID": {
+        "name": "prelife_id",
+        "meaning": "配置标识",
+        "metadata": "文本 · 索引"
+      },
+      "DESCR": {
+        "name": "description",
+        "meaning": "说明",
+        "metadata": "文本"
+      },
+      "MID": {
+        "name": "materiel_id",
+        "meaning": "适用物料",
+        "metadata": "文本 · 必填"
+      }
+    }
+  },
+  "PrelifeData": {
+    "collection": "prelife_entries",
+    "grain": "一项初始使用量配置的个体记录",
+    "relationship": "PLID 引用 Prelife.PLID。AGE 随 OPID 解释；分组或随机初值在转换到具名装备实例时要保留来源。",
+    "fields": {
+      "PLID": {
+        "name": "prelife_id",
+        "meaning": "初始使用量配置",
+        "metadata": "文本 · 索引"
+      },
+      "PLIND": {
+        "name": "individual_id",
+        "meaning": "个体标识",
+        "metadata": "文本 · 索引"
+      },
+      "QTY": {
+        "name": "quantity",
+        "meaning": "适用数量",
+        "metadata": "整数"
+      },
+      "AGE": {
+        "name": "initial_usage",
+        "meaning": "初始使用量",
+        "metadata": "小数"
+      },
+      "AGEMIN": {
+        "name": "minimum_initial_usage",
+        "meaning": "最低初始量",
+        "metadata": "小数"
+      },
+      "OPID": {
+        "name": "operating_basis",
+        "meaning": "计量基准",
+        "metadata": "文本 · 必填"
+      },
+      "TYPE": {
+        "name": "distribution_type",
+        "meaning": "分布方式",
+        "metadata": "文本"
+      }
+    }
+  },
+  "Item": {
+    "collection": "items",
+    "grain": "物项定义",
+    "relationship": "一个物项定义可被多处装用。TYPE 是 SIMLOX 分类，映射到 spare建模 kind 时需要枚举对照。",
+    "fields": {
+      "IID": {
+        "name": "item_id",
+        "meaning": "物项标识",
+        "metadata": "文本 · 索引"
+      },
+      "DESCR": {
+        "name": "description",
+        "meaning": "说明",
+        "metadata": "文本"
+      },
+      "TYPE": {
+        "name": "item_type",
+        "meaning": "物项类型",
+        "metadata": "文本 · 必填"
+      },
+      "GIID": {
+        "name": "item_group_id",
+        "meaning": "物项组",
+        "metadata": "文本"
+      },
+      "FRT": {
+        "name": "failure_rate",
+        "meaning": "故障率",
+        "metadata": "小数 · 每百万 OPID · 必填"
+      },
+      "OPID": {
+        "name": "operating_basis",
+        "meaning": "计量基准",
+        "metadata": "文本 · 必填"
+      },
+      "AFFRT": {
+        "name": "application_factor",
+        "meaning": "应用因子",
+        "metadata": "小数"
+      }
+    }
+  },
+  "ItemStructure": {
+    "collection": "item_installations",
+    "grain": "父系统或物项下的子物项",
+    "relationship": "IID 指向 Item.IID，MID 可指向 Item.IID 或 System.SID。组合索引描述组成记录。展开装用树时需生成独立节点身份。",
+    "fields": {
+      "IID": {
+        "name": "item_id",
+        "meaning": "子物项",
+        "metadata": "文本 · 索引"
+      },
+      "MID": {
+        "name": "parent_materiel_id",
+        "meaning": "父物料",
+        "metadata": "文本 · 索引"
+      },
+      "QTYPM": {
+        "name": "quantity_per_parent",
+        "meaning": "每个父项的装用量",
+        "metadata": "整数 · 必填"
+      },
+      "ENVF": {
+        "name": "environment_factor",
+        "meaning": "环境因子",
+        "metadata": "小数"
+      },
+      "NFFF": {
+        "name": "no_fault_found_factor",
+        "meaning": "无故障发现因子",
+        "metadata": "小数"
+      },
+      "NFFT": {
+        "name": "no_fault_found_turnaround",
+        "meaning": "无故障发现周转",
+        "metadata": "小数 · 小时"
+      }
+    }
+  },
+  "SystemStructure": {
+    "collection": "system_compositions",
+    "grain": "系统之间的组成",
+    "relationship": "SID 与 MSID 均引用 System.SID。",
+    "fields": {
+      "SID": {
+        "name": "child_system_id",
+        "meaning": "子系统",
+        "metadata": "文本 · 索引"
+      },
+      "MSID": {
+        "name": "parent_system_id",
+        "meaning": "父系统",
+        "metadata": "文本 · 索引"
+      },
+      "QTYPM": {
+        "name": "quantity_per_parent",
+        "meaning": "每个父系统的装用量",
+        "metadata": "整数 · 必填"
+      }
+    }
+  },
+  "MaterielPosition": {
+    "collection": "materiel_positions",
+    "grain": "逻辑物料位置",
+    "relationship": "位置有独立标识，部分故障和框图关系可指向位置。装用实例需按结构和解析后的物料引用识别。",
+    "fields": {
+      "MPID": {
+        "name": "position_id",
+        "meaning": "位置标识",
+        "metadata": "文本 · 索引"
+      },
+      "DESCR": {
+        "name": "description",
+        "meaning": "说明",
+        "metadata": "文本"
+      }
+    }
+  },
+  "MaterielStructure": {
+    "collection": "materiel_compositions",
+    "grain": "物料或位置之间的组成",
+    "relationship": "MID 可为 Item.IID 或 MaterielPosition.MPID。MMID 还可为 System.SID。",
+    "fields": {
+      "MID": {
+        "name": "child_materiel_or_position_id",
+        "meaning": "子物料或位置",
+        "metadata": "文本 · 索引"
+      },
+      "MMID": {
+        "name": "parent_materiel_or_position_id",
+        "meaning": "父物料或位置",
+        "metadata": "文本 · 索引"
+      },
+      "QTYPM": {
+        "name": "quantity_per_parent",
+        "meaning": "每个父项的装用量",
+        "metadata": "整数 · 必填"
+      }
+    }
+  },
+  "ItemFailureRate": {
+    "collection": "item_failure_rates",
+    "grain": "物项 × 计量基准",
+    "relationship": "按 IID、OPID 定位；系统层的同类表是 SystemFailureRate，按 SID、OPID 定位。",
+    "fields": {
+      "IID": {
+        "name": "item_id",
+        "meaning": "物项",
+        "metadata": "文本 · 索引"
+      },
+      "OPID": {
+        "name": "operating_basis",
+        "meaning": "计量基准",
+        "metadata": "文本 · 索引"
+      },
+      "FRT": {
+        "name": "failure_rate",
+        "meaning": "物项故障率",
+        "metadata": "小数 · 每百万 OPID · 必填"
+      }
+    }
+  },
+  "SystemFailureRate": {
+    "collection": "system_failure_rates",
+    "grain": "系统 × 计量基准",
+    "relationship": "一条记录描述该系统在给定计量基准下的率。",
+    "fields": {
+      "SID": {
+        "name": "system_id",
+        "meaning": "系统",
+        "metadata": "文本 · 索引"
+      },
+      "OPID": {
+        "name": "operating_basis",
+        "meaning": "计量基准",
+        "metadata": "文本 · 索引"
+      },
+      "FRT": {
+        "name": "failure_rate",
+        "meaning": "系统故障率",
+        "metadata": "小数 · 每百万 OPID · 必填"
+      }
+    }
+  },
+  "FailureMode": {
+    "collection": "failure_modes",
+    "grain": "一项故障模式",
+    "relationship": "MID 可指向 System.SID、Item.IID 或 MaterielPosition.MPID。保留独立模式和时间基准。",
+    "fields": {
+      "FMID": {
+        "name": "failure_mode_id",
+        "meaning": "故障模式标识",
+        "metadata": "文本 · 索引"
+      },
+      "DESCR": {
+        "name": "description",
+        "meaning": "说明",
+        "metadata": "文本"
+      },
+      "MID": {
+        "name": "materiel_id",
+        "meaning": "归属物料",
+        "metadata": "文本 · 必填"
+      },
+      "FRQ": {
+        "name": "frequency",
+        "meaning": "模式发生频率",
+        "metadata": "小数 · 每百万 OPID · 必填"
+      },
+      "OPID": {
+        "name": "operating_basis",
+        "meaning": "计量基准",
+        "metadata": "文本 · 必填"
+      },
+      "CRITF": {
+        "name": "criticality_factor",
+        "meaning": "关键性系数",
+        "metadata": "小数"
+      }
+    }
+  },
+  "FailureModeFrequency": {
+    "collection": "failure_mode_frequencies",
+    "grain": "故障模式 × 计量基准",
+    "relationship": "FMID 引用 FailureMode.FMID。一个模式在多个计量基准下的记录需要分别保留。",
+    "fields": {
+      "FMID": {
+        "name": "failure_mode_id",
+        "meaning": "故障模式",
+        "metadata": "文本 · 索引"
+      },
+      "OPID": {
+        "name": "operating_basis",
+        "meaning": "计量基准",
+        "metadata": "文本 · 索引"
+      },
+      "FRQ": {
+        "name": "frequency",
+        "meaning": "模式发生频率",
+        "metadata": "小数 · 每百万 OPID · 必填"
+      }
+    }
+  },
+  "RBDSeries": {
+    "collection": "series_blocks",
+    "grain": "串联块定义",
+    "relationship": "子块在 RBDSeriesStructure 定义。",
+    "fields": {
+      "RBID": {
+        "name": "block_id",
+        "meaning": "块标识",
+        "metadata": "文本 · 索引"
+      },
+      "DESCR": {
+        "name": "description",
+        "meaning": "说明",
+        "metadata": "文本"
+      }
+    }
+  },
+  "RBDSeriesStructure": {
+    "collection": "series_block_components",
+    "grain": "串联块的组成",
+    "relationship": "SRBID 可指向物料、位置或其他 RBD 块。QTYPB 是父块内的重复量。",
+    "fields": {
+      "RBID": {
+        "name": "parent_block_id",
+        "meaning": "父串联块",
+        "metadata": "文本 · 索引"
+      },
+      "SRBID": {
+        "name": "child_materiel_or_block_id",
+        "meaning": "子物料或子块",
+        "metadata": "文本 · 索引"
+      },
+      "OPMID": {
+        "name": "operating_mode_id",
+        "meaning": "工作模式",
+        "metadata": "文本 · 必填"
+      },
+      "QTYPB": {
+        "name": "quantity_per_block",
+        "meaning": "每个块的子项数量",
+        "metadata": "整数"
+      }
+    }
+  },
+  "RBDParallel": {
+    "collection": "parallel_blocks",
+    "grain": "并联块定义",
+    "relationship": "只有门逻辑与工作模式一致时，才适合对照 k/N 条件。静态框图无法直接表达切换时间与在线维修。",
+    "fields": {
+      "RBID": {
+        "name": "block_id",
+        "meaning": "块标识",
+        "metadata": "文本 · 索引"
+      },
+      "DESCR": {
+        "name": "description",
+        "meaning": "说明",
+        "metadata": "文本"
+      },
+      "NBREQ": {
+        "name": "required_child_count",
+        "meaning": "所需子块数",
+        "metadata": "整数"
+      },
+      "NBOP": {
+        "name": "operating_child_count",
+        "meaning": "工作子块数",
+        "metadata": "整数"
+      },
+      "TSWOV": {
+        "name": "switchover_time",
+        "meaning": "切换时间",
+        "metadata": "小数 · 小时"
+      },
+      "ONLM": {
+        "name": "online_maintenance",
+        "meaning": "在线维修",
+        "metadata": "文本"
+      }
+    }
+  },
+  "RBDParallelStructure": {
+    "collection": "parallel_block_components",
+    "grain": "并联块的组成",
+    "relationship": "工作模式和优先级是组成记录的属性。",
+    "fields": {
+      "RBID": {
+        "name": "parent_block_id",
+        "meaning": "父并联块",
+        "metadata": "文本 · 索引"
+      },
+      "SRBID": {
+        "name": "child_materiel_or_block_id",
+        "meaning": "子物料或子块",
+        "metadata": "文本 · 索引"
+      },
+      "OPMID": {
+        "name": "operating_mode_id",
+        "meaning": "工作模式",
+        "metadata": "文本 · 必填"
+      },
+      "QTYPB": {
+        "name": "quantity_per_block",
+        "meaning": "每个块的子项数量",
+        "metadata": "整数"
+      },
+      "PRIO": {
+        "name": "priority",
+        "meaning": "优先级",
+        "metadata": "整数"
+      }
+    }
+  },
+  "RBDTree": {
+    "collection": "reliability_trees",
+    "grain": "树形块定义",
+    "relationship": "RBDTreeStructure 的 MRBID、SRBID 分别记录母块和子块。",
+    "fields": {
+      "RBID": {
+        "name": "tree_block_id",
+        "meaning": "树块标识",
+        "metadata": "文本 · 索引"
+      },
+      "DESCR": {
+        "name": "description",
+        "meaning": "说明",
+        "metadata": "文本"
+      },
+      "NBREQ": {
+        "name": "required_child_count",
+        "meaning": "所需子块数",
+        "metadata": "整数"
+      }
+    }
+  },
+  "RBDTreeStructure": {
+    "collection": "reliability_tree_components",
+    "grain": "树块内的母块与子块",
+    "relationship": "块引用可采用物料、位置或逻辑块的标识域。",
+    "fields": {
+      "RBID": {
+        "name": "tree_block_id",
+        "meaning": "树块",
+        "metadata": "文本 · 索引"
+      },
+      "MRBID": {
+        "name": "parent_block_id",
+        "meaning": "母块",
+        "metadata": "文本 · 索引"
+      },
+      "SRBID": {
+        "name": "child_block_id",
+        "meaning": "子块",
+        "metadata": "文本 · 索引"
+      },
+      "QTYPM": {
+        "name": "quantity_per_parent",
+        "meaning": "每个父块的子项数量",
+        "metadata": "整数"
+      }
+    }
+  },
+  "Redundancy": {
+    "collection": "redundancy_definitions",
+    "grain": "传统冗余定义",
+    "relationship": "RedundancyLink 将链接与物项配对，并记录 QTYPL。与 RBDParallel 是不同的建模表族。",
+    "fields": {
+      "RLID": {
+        "name": "redundancy_link_id",
+        "meaning": "冗余链接",
+        "metadata": "文本 · 索引"
+      },
+      "SID": {
+        "name": "system_id",
+        "meaning": "系统",
+        "metadata": "文本 · 索引"
+      },
+      "NRL": {
+        "name": "link_count",
+        "meaning": "链接数量",
+        "metadata": "整数 · 必填"
+      },
+      "NRLRQ": {
+        "name": "required_link_count",
+        "meaning": "所需链接数",
+        "metadata": "整数 · 必填"
+      },
+      "ACPA": {
+        "name": "active_passive_mode",
+        "meaning": "主被动选项",
+        "metadata": "文本 · 必填"
+      },
+      "TSWOV": {
+        "name": "switchover_time",
+        "meaning": "切换时间",
+        "metadata": "小数 · 小时"
+      }
+    }
+  },
+  "RedundancyLink": {
+    "collection": "redundancy_link_items",
+    "grain": "传统冗余链接 × 物项",
+    "relationship": "IID 引用 Item.IID。装用量属于链接。",
+    "fields": {
+      "RLID": {
+        "name": "redundancy_link_id",
+        "meaning": "冗余链接",
+        "metadata": "文本 · 索引"
+      },
+      "IID": {
+        "name": "item_id",
+        "meaning": "物项",
+        "metadata": "文本 · 索引"
+      },
+      "QTYPL": {
+        "name": "quantity_per_link",
+        "meaning": "每条链接的装用量",
+        "metadata": "整数 · 必填"
+      }
+    }
+  },
+  "MissionPreparation": {
+    "collection": "mission_preparations",
+    "grain": "任务类型 × 装备 × 站点的任务前保障",
+    "relationship": "MTID 引用 MissionType。SID 和 STID 可引用类型或组；TID 指向 Tasks.TID。",
+    "fields": {
+      "MTID": {
+        "name": "mission_type_id",
+        "meaning": "任务类型",
+        "metadata": "文本 · 索引"
+      },
+      "SID": {
+        "name": "system_id",
+        "meaning": "装备",
+        "metadata": "文本 · 索引"
+      },
+      "STID": {
+        "name": "station_id",
+        "meaning": "站点",
+        "metadata": "文本 · 索引"
+      },
+      "DURN": {
+        "name": "duration",
+        "meaning": "准备时长",
+        "metadata": "小数 · 小时 · 必填"
+      },
+      "TID": {
+        "name": "task_id",
+        "meaning": "作业引用",
+        "metadata": "文本"
+      },
+      "DURND": {
+        "name": "duration_distribution_id",
+        "meaning": "时长分布",
+        "metadata": "文本"
+      }
+    }
+  },
+  "MissionTurnround": {
+    "collection": "mission_turnarounds",
+    "grain": "任务类型 × 装备 × 站点的任务后周转",
+    "relationship": "保留任务、装备与站点维度；TID 和 DURND 分别承载流程与周转分布。",
+    "fields": {
+      "MTID": {
+        "name": "mission_type_id",
+        "meaning": "任务类型",
+        "metadata": "文本 · 索引"
+      },
+      "SID": {
+        "name": "system_id",
+        "meaning": "装备",
+        "metadata": "文本 · 索引"
+      },
+      "STID": {
+        "name": "station_id",
+        "meaning": "站点",
+        "metadata": "文本 · 索引"
+      },
+      "DURN": {
+        "name": "duration",
+        "meaning": "周转时长",
+        "metadata": "小数 · 小时 · 必填"
+      },
+      "TID": {
+        "name": "task_id",
+        "meaning": "作业引用",
+        "metadata": "文本"
+      },
+      "DURND": {
+        "name": "duration_distribution_id",
+        "meaning": "时长分布",
+        "metadata": "文本"
+      }
+    }
+  },
+  "SystemRepair": {
+    "collection": "system_repairs",
+    "grain": "系统 × 站点的传统维修",
+    "relationship": "站点是记录索引的一部分。作业引用指向 Tasks.TID。DIRPT 和 SURPT 属于不同处理路径。",
+    "fields": {
+      "SID": {
+        "name": "system_or_group_id",
+        "meaning": "系统或组",
+        "metadata": "文本 · 索引"
+      },
+      "STID": {
+        "name": "station_or_group_id",
+        "meaning": "站点或组",
+        "metadata": "文本 · 索引"
+      },
+      "DIRPT": {
+        "name": "direct_repair_turnaround",
+        "meaning": "直接修理周转",
+        "metadata": "小数 · 小时 · 必填"
+      },
+      "SURPT": {
+        "name": "child_replacement_turnaround",
+        "meaning": "更换子件周转",
+        "metadata": "小数 · 小时 · 必填"
+      },
+      "DIRPTID": {
+        "name": "direct_repair_task_id",
+        "meaning": "直接修理作业",
+        "metadata": "文本"
+      },
+      "SURPTID": {
+        "name": "child_replacement_task_id",
+        "meaning": "子件更换作业",
+        "metadata": "文本"
+      },
+      "DIRPD": {
+        "name": "direct_repair_distribution_id",
+        "meaning": "直接修理分布",
+        "metadata": "文本"
+      },
+      "SURPD": {
+        "name": "child_replacement_distribution_id",
+        "meaning": "子件更换分布",
+        "metadata": "文本"
+      }
+    }
+  },
+  "ItemRepair": {
+    "collection": "item_repairs",
+    "grain": "物项 × 站点的传统维修",
+    "relationship": "IID 可引用物项组。STID 可引用 StationVariant.STVID。保留引用类型和站点维度。",
+    "fields": {
+      "IID": {
+        "name": "item_or_group_id",
+        "meaning": "物项或组",
+        "metadata": "文本 · 索引"
+      },
+      "STID": {
+        "name": "station_group_or_variant_id",
+        "meaning": "站点、组或变型",
+        "metadata": "文本 · 索引"
+      },
+      "DIRPT": {
+        "name": "direct_repair_turnaround",
+        "meaning": "直接修理周转",
+        "metadata": "小数 · 小时 · 必填"
+      },
+      "SURPT": {
+        "name": "child_replacement_turnaround",
+        "meaning": "更换子件周转",
+        "metadata": "小数 · 小时 · 必填"
+      },
+      "DIRPTID": {
+        "name": "direct_repair_task_id",
+        "meaning": "直接修理作业",
+        "metadata": "文本"
+      },
+      "SURPTID": {
+        "name": "child_replacement_task_id",
+        "meaning": "子件更换作业",
+        "metadata": "文本"
+      },
+      "DIRPD": {
+        "name": "direct_repair_distribution_id",
+        "meaning": "直接修理分布",
+        "metadata": "文本"
+      },
+      "SURPD": {
+        "name": "child_replacement_distribution_id",
+        "meaning": "子件更换分布",
+        "metadata": "文本"
+      }
+    }
+  },
+  "CMLocation": {
+    "collection": "corrective_maintenance_rules",
+    "grain": "故障模式 × 物料 × 站点",
+    "relationship": "适用范围由三个索引列共同确定。TID 允许引用独立作业。",
+    "fields": {
+      "FMID": {
+        "name": "failure_mode_or_wildcard_id",
+        "meaning": "故障模式或通配",
+        "metadata": "文本 · 索引"
+      },
+      "ID": {
+        "name": "system_or_item_id",
+        "meaning": "系统或物项",
+        "metadata": "文本 · 索引"
+      },
+      "STID": {
+        "name": "station_group_or_variant_id",
+        "meaning": "站点、组或变型",
+        "metadata": "文本 · 索引"
+      },
+      "CMT": {
+        "name": "turnaround",
+        "meaning": "纠正维修周转",
+        "metadata": "小数 · 小时 · 必填"
+      },
+      "TID": {
+        "name": "task_id",
+        "meaning": "作业引用",
+        "metadata": "文本"
+      },
+      "CMTD": {
+        "name": "duration_distribution_id",
+        "meaning": "周转时间分布",
+        "metadata": "文本"
+      }
+    }
+  },
+  "MaterielPM": {
+    "collection": "preventive_maintenance_rules",
+    "grain": "一项预防维修触发定义",
+    "relationship": "OPID 决定间隔口径。ATIM、DTIM 按间隔的比例表达，取值范围 0–1。",
+    "fields": {
+      "PMID": {
+        "name": "preventive_id",
+        "meaning": "预防维修标识",
+        "metadata": "文本 · 索引"
+      },
+      "MID": {
+        "name": "materiel_id",
+        "meaning": "适用物料",
+        "metadata": "文本 · 必填"
+      },
+      "PMINT": {
+        "name": "interval",
+        "meaning": "间隔",
+        "metadata": "小数 · 必填"
+      },
+      "OPID": {
+        "name": "operating_basis",
+        "meaning": "间隔基准",
+        "metadata": "文本 · 必填"
+      },
+      "ATIM": {
+        "name": "advance_ratio",
+        "meaning": "提前比例",
+        "metadata": "小数"
+      },
+      "DTIM": {
+        "name": "delay_ratio",
+        "meaning": "延后比例",
+        "metadata": "小数"
+      }
+    }
+  },
+  "PMLocation": {
+    "collection": "preventive_maintenance_locations",
+    "grain": "预防维修 × 物料 × 站点",
+    "relationship": "PMID 与 MaterielPM 关联。作业定义可复用；站点规则单独保存周转与分布。",
+    "fields": {
+      "PMID": {
+        "name": "preventive_or_wildcard_id",
+        "meaning": "预防维修或通配",
+        "metadata": "文本 · 索引"
+      },
+      "ID": {
+        "name": "system_or_item_id",
+        "meaning": "系统或物项",
+        "metadata": "文本 · 索引"
+      },
+      "STID": {
+        "name": "station_group_or_variant_id",
+        "meaning": "站点、组或变型",
+        "metadata": "文本 · 索引"
+      },
+      "PMT": {
+        "name": "turnaround",
+        "meaning": "预防维修周转",
+        "metadata": "小数 · 小时 · 必填"
+      },
+      "TID": {
+        "name": "task_id",
+        "meaning": "作业引用",
+        "metadata": "文本"
+      },
+      "PMTD": {
+        "name": "duration_distribution_id",
+        "meaning": "周转时间分布",
+        "metadata": "文本"
+      }
+    }
+  },
+  "Tasks": {
+    "collection": "tasks",
+    "grain": "可复用作业定义",
+    "relationship": "TCID 与 TLID 分别引用 TaskCategory 和 TaskLevel。工期由步骤或对应执行记录提供。",
+    "fields": {
+      "TID": {
+        "name": "task_id",
+        "meaning": "作业标识",
+        "metadata": "文本 · 索引"
+      },
+      "DESCR": {
+        "name": "description",
+        "meaning": "说明",
+        "metadata": "文本"
+      },
+      "TCID": {
+        "name": "category_id",
+        "meaning": "类别",
+        "metadata": "文本"
+      },
+      "TLID": {
+        "name": "level_id",
+        "meaning": "层级",
+        "metadata": "文本"
+      }
+    }
+  },
+  "TaskBreakDown": {
+    "collection": "task_steps",
+    "grain": "作业内的有序步骤",
+    "relationship": "TID、SEQ 共同定位步骤。DURND 可引用 TimeDistributions，也可使用该列定义的特殊值。",
+    "fields": {
+      "TID": {
+        "name": "task_id",
+        "meaning": "作业",
+        "metadata": "文本 · 索引"
+      },
+      "SEQ": {
+        "name": "sequence",
+        "meaning": "顺序号",
+        "metadata": "整数 · 索引"
+      },
+      "SUTID": {
+        "name": "step_type_id",
+        "meaning": "步骤类型",
+        "metadata": "文本"
+      },
+      "DURN": {
+        "name": "duration",
+        "meaning": "步骤工期",
+        "metadata": "小数 · 小时 · 必填"
+      },
+      "DURND": {
+        "name": "duration_distribution_id",
+        "meaning": "步骤工期分布",
+        "metadata": "文本"
+      }
+    }
+  },
+  "TimeDistributions": {
+    "collection": "time_distribution_components",
+    "grain": "分布的一条参数记录",
+    "relationship": "结合 BASED 解释各参数。DISTID 可能关联多条混合成分。保留分布与引用列之间的语义。",
+    "fields": {
+      "DISTID": {
+        "name": "distribution_id",
+        "meaning": "分布名称",
+        "metadata": "文本 · 必填"
+      },
+      "PFAC": {
+        "name": "probability_factor",
+        "meaning": "概率因子",
+        "metadata": "小数 · 必填"
+      },
+      "BASED": {
+        "name": "base_distribution",
+        "meaning": "基础分布",
+        "metadata": "文本 · 必填"
+      },
+      "PARAM1": {
+        "name": "parameter_1",
+        "meaning": "参数一",
+        "metadata": "小数 · 必填"
+      },
+      "PARAM2": {
+        "name": "parameter_2",
+        "meaning": "参数二",
+        "metadata": "小数"
+      },
+      "PARAM3": {
+        "name": "parameter_3",
+        "meaning": "参数三",
+        "metadata": "小数"
+      }
+    }
+  },
+  "Station": {
+    "collection": "stations",
+    "grain": "站点定义",
+    "relationship": "TYPE、LEVL 表示分类和层级。维修适用性要看对应维修规则。",
+    "fields": {
+      "STID": {
+        "name": "station_id",
+        "meaning": "站点标识",
+        "metadata": "文本 · 索引"
+      },
+      "DESCR": {
+        "name": "description",
+        "meaning": "说明",
+        "metadata": "文本"
+      },
+      "TYPE": {
+        "name": "station_type",
+        "meaning": "站点类型",
+        "metadata": "文本 · 必填"
+      },
+      "QTY": {
+        "name": "quantity",
+        "meaning": "同类站点数量",
+        "metadata": "整数 · 必填"
+      },
+      "GSTID": {
+        "name": "station_group_id",
+        "meaning": "站点组",
+        "metadata": "文本"
+      },
+      "LEVL": {
+        "name": "organizational_level",
+        "meaning": "组织层级",
+        "metadata": "文本"
+      },
+      "LINDX": {
+        "name": "level_index",
+        "meaning": "组织层级索引",
+        "metadata": "整数"
+      }
+    }
+  },
+  "StationStructure": {
+    "collection": "station_support_relationships",
+    "grain": "站点之间的支持关系",
+    "relationship": "两端引用 Station.STID。导入组织树前核对是否满足单父、无环，并保留关系上的时长与比例。",
+    "fields": {
+      "STID": {
+        "name": "child_station_id",
+        "meaning": "子站点",
+        "metadata": "文本 · 索引"
+      },
+      "MSTID": {
+        "name": "parent_station_id",
+        "meaning": "父站点",
+        "metadata": "文本 · 索引"
+      },
+      "TFRMS": {
+        "name": "time_from_parent",
+        "meaning": "从父站点时长",
+        "metadata": "小数 · 小时 · 必填"
+      },
+      "TTOMS": {
+        "name": "time_to_parent",
+        "meaning": "到父站点时长",
+        "metadata": "小数 · 小时 · 必填"
+      },
+      "DFRAC": {
+        "name": "demand_fraction",
+        "meaning": "需求比例",
+        "metadata": "小数"
+      }
+    }
+  },
+  "StationVariant": {
+    "collection": "station_variants",
+    "grain": "站点变型",
+    "relationship": "部分维修表可引用 STVID。解析变型后仍需保存来源身份。",
+    "fields": {
+      "STVID": {
+        "name": "station_variant_id",
+        "meaning": "变型标识",
+        "metadata": "文本 · 索引"
+      },
+      "STID": {
+        "name": "base_station_id",
+        "meaning": "基础站点",
+        "metadata": "文本 · 必填"
+      }
+    }
+  },
+  "Resource": {
+    "collection": "resources",
+    "grain": "资源定义",
+    "relationship": "TYPE 使用 SIMLOX 自身的资源类型。与 spare建模的人员、设备、备件分类分别核对。",
+    "fields": {
+      "RID": {
+        "name": "resource_id",
+        "meaning": "资源标识",
+        "metadata": "文本 · 索引"
+      },
+      "DESCR": {
+        "name": "description",
+        "meaning": "说明",
+        "metadata": "文本"
+      },
+      "TYPE": {
+        "name": "resource_type",
+        "meaning": "资源类型",
+        "metadata": "文本 · 必填"
+      }
+    }
+  },
+  "ResourceAllocation": {
+    "collection": "resource_allocations",
+    "grain": "配置点 × 资源 × 站点",
+    "relationship": "RID 指向 Resource.RID。RQTY 允许非负小数；导入整数库存或资源数量字段需满足目标类型。",
+    "fields": {
+      "POINT": {
+        "name": "allocation_point_id",
+        "meaning": "配置点",
+        "metadata": "文本 · 索引"
+      },
+      "RID": {
+        "name": "resource_id",
+        "meaning": "资源",
+        "metadata": "文本 · 索引"
+      },
+      "STID": {
+        "name": "station_or_group_id",
+        "meaning": "站点或组",
+        "metadata": "文本 · 索引"
+      },
+      "RQTY": {
+        "name": "quantity",
+        "meaning": "配置量",
+        "metadata": "小数 · 必填"
+      }
+    }
+  },
+  "ResourceStationData": {
+    "collection": "resource_station_parameters",
+    "grain": "资源 × 站点的参数",
+    "relationship": "站点配置可同时有可靠性、停机与班次属性。",
+    "fields": {
+      "RID": {
+        "name": "resource_id",
+        "meaning": "资源",
+        "metadata": "文本 · 索引"
+      },
+      "STID": {
+        "name": "station_or_group_id",
+        "meaning": "站点或组",
+        "metadata": "文本 · 索引"
+      },
+      "RMTBF": {
+        "name": "mean_time_between_failures",
+        "meaning": "平均故障间隔",
+        "metadata": "小数 · 小时"
+      },
+      "RFTT": {
+        "name": "failure_time_basis",
+        "meaning": "计时时钟",
+        "metadata": "文本"
+      },
+      "RMDT": {
+        "name": "mean_downtime",
+        "meaning": "平均停机时间",
+        "metadata": "小数 · 小时"
+      },
+      "RMDTD": {
+        "name": "downtime_distribution_id",
+        "meaning": "停机分布",
+        "metadata": "文本"
+      },
+      "SHPID": {
+        "name": "shift_id",
+        "meaning": "班次配置",
+        "metadata": "文本"
+      }
+    }
+  },
+  "TaskResource": {
+    "collection": "task_resource_requirements",
+    "grain": "作业级资源需求",
+    "relationship": "TID 和 RID 是字典索引。需求量属于作业；配置量属于站点台账。",
+    "fields": {
+      "TID": {
+        "name": "task_id",
+        "meaning": "作业",
+        "metadata": "文本 · 索引"
+      },
+      "RID": {
+        "name": "resource_id",
+        "meaning": "资源",
+        "metadata": "文本 · 索引"
+      },
+      "QTY": {
+        "name": "quantity",
+        "meaning": "需求量",
+        "metadata": "整数"
+      },
+      "RPROB": {
+        "name": "requirement_probability",
+        "meaning": "需求概率",
+        "metadata": "小数"
+      },
+      "ARID": {
+        "name": "alternative_resource_id",
+        "meaning": "候选替代资源",
+        "metadata": "文本"
+      }
+    }
+  },
+  "SubTaskResource": {
+    "collection": "task_step_resource_requirements",
+    "grain": "步骤级资源需求",
+    "relationship": "TID、SEQ 对应 TaskBreakDown 的步骤，RID 指向 Resource.RID。",
+    "fields": {
+      "TID": {
+        "name": "task_id",
+        "meaning": "作业",
+        "metadata": "文本 · 索引"
+      },
+      "SEQ": {
+        "name": "sequence",
+        "meaning": "步骤顺序号",
+        "metadata": "整数 · 索引"
+      },
+      "RID": {
+        "name": "resource_id",
+        "meaning": "资源",
+        "metadata": "文本 · 索引"
+      },
+      "QTY": {
+        "name": "quantity",
+        "meaning": "需求量",
+        "metadata": "整数"
+      },
+      "RPROB": {
+        "name": "requirement_probability",
+        "meaning": "需求概率",
+        "metadata": "小数"
+      },
+      "ARID": {
+        "name": "alternative_resource_id",
+        "meaning": "候选替代资源",
+        "metadata": "文本"
+      }
+    }
+  },
+  "StockAllocation": {
+    "collection": "stock_allocations",
+    "grain": "配置点 × 物项 × 站点",
+    "relationship": "IID 对应物项定义。库存规模、补货量和期初实存分别建模。",
+    "fields": {
+      "POINT": {
+        "name": "allocation_point_id",
+        "meaning": "配置点",
+        "metadata": "文本 · 索引"
+      },
+      "IID": {
+        "name": "item_id",
+        "meaning": "物项",
+        "metadata": "文本 · 索引"
+      },
+      "STID": {
+        "name": "station_id",
+        "meaning": "站点",
+        "metadata": "文本 · 索引"
+      },
+      "STSIZ": {
+        "name": "stock_size",
+        "meaning": "库存规模",
+        "metadata": "整数 · 必填"
+      },
+      "ROSIZ": {
+        "name": "reorder_quantity",
+        "meaning": "补货量",
+        "metadata": "整数"
+      },
+      "AINST": {
+        "name": "additional_initial_stock",
+        "meaning": "额外初始库存",
+        "metadata": "整数"
+      },
+      "ISTOH": {
+        "name": "initial_on_hand",
+        "meaning": "初始在手量",
+        "metadata": "整数"
+      }
+    }
+  }
+}

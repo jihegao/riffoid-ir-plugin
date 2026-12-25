@@ -15,6 +15,14 @@ requirements page, follow [the multi-Word review workflow](references/multiword-
 Read all provided documents as evidence, extract facts across all SIMLOX fields,
 show sources/conflicts/missing values in a local HTML review page, and open it
 when the host permits. This review is not a Business IR and is not a simulation.
+The page defaults to a navigable object tree: aircraft and equipment, bases,
+missions, and unconfirmed ownership. Show installed components beneath their
+documented parent and inventory under its documented station; do not conflate
+installed and stocked quantities. Only connect uniquely identified objects
+where the source supports the relationship. Keep unresolved/conflicting links
+in the unconfirmed folder, and retain the full per-object field review, original
+evidence and Business IR projection status. Do not invent a relationship solely
+to fill the tree. The tree is a navigation view, not evidence of completeness.
 Independently inventory the objects in each table, and check each identified
 object against every field of its own table. A missing fact is not proof that
 the document lacks it. Flag unidentified tables and do not claim object
@@ -23,16 +31,40 @@ Actively ask the user to clarify missing simulation inputs, ambiguous references
 or conflicting meanings after checking all documents. Group questions by the
 underlying object or issue, not by every affected field; retain traceable user
 answers as distinct evidence and regenerate the review. Never infer missing
-distribution types or parameters. See the workflow for details.
+distribution types or parameters. In particular, always present explicit options
+for the user to inspect and confirm when encountering:
+1. **Derived PM tolerance ratios (`MaterielPM.ATIM/DTIM`)**: when the source gives
+   only `interval ± tolerance` or unilateral tolerance and candidate ratios are
+   computed by `tolerance / base`, present clear options to confirm adopting the
+   formula (for unilateral tolerance, never assume the missing side).
+2. **Multiple candidate installation parents (`ItemStructure.MID`)**: when prose
+   and tables (or different documents) assign the same item to different parent
+   levels (e.g., both a subsystem and the whole aircraft), list all candidate
+   hierarchies and source locations and give the user explicit options (e.g.,
+   3-tier via subsystem, 2-tier directly under aircraft, or keep pending).
+3. **References to undeclared parent systems/objects**: when an `ItemStructure.MID`
+   (or other foreign key) references a subsystem/object that has no definition row
+   (ID, description, failure rate, etc.) in `System` or its definition table,
+   never fabricate the definition or ignore the unresolved link; list the missing
+   declarations and ask the user via options whether to supplement the definition,
+   re-parent to an existing system, or keep unconfirmed.
+See the workflow for details.
+Before treating different statements as conflicting or mapping them to one
+field, compare the documented object, business meaning, scope, lifecycle stage,
+time basis and units across all sources. Preserve genuinely distinct concepts
+separately. When equivalence or a relationship is unclear, summarize both
+source statements and their locations in the review, label the unresolved
+meaning, and do not pick, merge or project an unconfirmed candidate as a fact.
+Only ask for confirmation when the ambiguity matters; do not block the rest of
+the review. See the comparison procedure in the multi-Word workflow.
 Use `simlox-word-facts/v2` for new multi-document reviews; its tentative
 identity links are not formal identifiers or confirmed business facts. Keep
 v1 inputs compatible. The page is read-only; the agent records user answers
 with provenance in the facts and regenerates it.
 
-Read [the B1 example](../../acceptance/b1/business-ir.json) and
-[the supported fields](../../docs/model-fields.md). Always verify the installed
-compiler and browser runtime capabilities through actual checks rather than
-assuming a specific reliability schema or runtime mode.
+Read [the supported fields](../../docs/model-fields.md) and inspect the
+installed `sim-engine-compiler` schema and runtime capabilities before claiming
+downstream execution support.
 
 For natural-language requirements, SIMLOX tables, or canonical inputs, read
 [the detailed extraction and traceability guide](references/extraction-guide.md)
@@ -49,22 +81,38 @@ the field rules and guide; explicitly report missing or unsupported semantics.
 For a native JSON Business IR draft and per-field projection ledger, run
 `python <this-skill>/scripts/simlox_to_business.py INPUT --business DRAFT --ledger LEDGER`.
 For a multi-Word `word-facts.json` Business IR draft and readiness ledger, run
-`python <this-skill>/scripts/word_facts_to_business.py --facts model/word-facts.json --inventory model/word-sources.json --business model/business-ir.draft.json --ledger model/business-projection-ledger.json [--duration-minutes N]`.
+`python <this-skill>/scripts/word_facts_to_business.py --facts model/word-facts.json --inventory model/word-sources.json --business model/business-ir.draft.json --ledger model/business-projection-ledger.json`.
+This defaults to the complete `aircraft-business-ir/v2` requirements contract:
+[field mapping](references/business-ir-v2-field-mapping.json),
+[JSON Schema](references/aircraft-business-ir-v2.schema.json), and
+[contract and limitations](references/business-ir-v2.md). All 225 mapped fields
+are formal fields of their 45 object collections; `word-facts.json` and the
+projection ledger preserve original source values and units, while Business IR
+v2 deterministically unifies fixed-unit fields to their catalog canonical units
+(durations/times to `小时`, failure rates/frequencies to `每百万飞行小时`/`每百万日历小时`
+without mixing clock bases, and utilization rate to `1/小时`). Values whose
+units cannot be losslessly converted (e.g., `月`/`年` on an `小时` field) remain
+in `review` for user confirmation rather than being guessed. Keep missing,
+conflicting or unconfirmed values in review rather than inventing data. The v2
+contract is not accepted by the existing v1 compiler.
+Only on explicit request for the legacy execution projection, use `--contract
+legacy-v1` and a separate output file; `[--duration-minutes N]` applies only to v1.
 Read [the projection rules and limits](references/business-projection.md), review
 the draft and every source-only/ambiguous item, and complete the mapping where
 supported by actual evidence. This is a partial draft, not a sealed or verified
 model; never present a successful script exit as full coverage or run success.
 For user requests to see which extracted values reach Business IR, pass the
 matching `--ledger model/business-projection-ledger.json` to the requirements
-page generator. Distinguish mapped core values from preserved extensions;
-do not claim extensions execute downstream. Preserve conflicts and user-selected
-sources in `field_selections`, and candidate ratios as unconfirmed.
+page generator. Distinguish formal mapped Business IR fields from unconfirmed
+or conflicting review items, and do not claim v2 fields execute on the legacy v1
+compiler. Preserve conflicts and user-selected sources in `field_selections`,
+and candidate ratios as unconfirmed.
 
 ---
 
 ## 1. 文档抽取与语义映射（Document / SIMLOX → Business IR）
 
-当用户输入需求文档、表格或 SIMLOX 2017 数据时，按以下 4 个业务域抽取信息，并映射到 `aircraft-business-ir/v1`（`payload.semantic_profile = legacy-minute-v1`）的 `/payload/sections/...` 结构中。
+当用户输入需求文档、表格或 SIMLOX 2017 数据时，先按完整 v2 字段合同抽取并保留证据；以下 4 个业务域和 `/payload/sections/...` 仅描述旧版 `aircraft-business-ir/v1` 的执行投影，并非完整字段合同。
 
 ### 1.1 任务剖面（Missions & Calendar）
 - **目标路径**：
@@ -86,7 +134,7 @@ sources in `field_selections`, and candidate ratios as unconfirmed.
 - **SIMLOX / 通用字段映射**：
   - `System.SID` + `SystemDeployment.QTYPS` → 展开为 `assets[]`（`tail_number`、`aircraft_type`、`model`、`airport_id`、`initial_state`）
   - `Item.IID / DESCR / TYPE` + `ItemStructure / SystemStructure` → 展开为 `components[]`（`id`、`parent_id`、`quantity`、`product_id`、`product_name`、`product_type`、`aircraft_model`）
-  - `Item.FRT / OPID`（每百万 OPID 故障率）→ **必须先核对计时基准**与分布类型；保留来源中的指数、Weibull（正 shape 和小时 scale）或 lognormal（对数小时的 mu、非负 sigma）参数以及 `flight_hour` / `calendar_hour` 计时基准，并通过当前编译器与运行时实测确认支持范围。混合分布与其他分布仍需诊断，不得以等效指数率宣称保留原分布。
+  - `Item.FRT / OPID`（每百万 OPID 故障率）→ **必须先核对计时基准**；fused 浏览器 Plan 支持显式指数、Weibull（正 shape 和小时 scale）和 lognormal（对数小时的 mu、非负 sigma）故障分布，以及实例级 `flight_hour` / `calendar_hour`。Weibull/lognormal 必须提供 `timeUnit: hour`、`timeBasis` 和明确参数。日历时钟在正常运行、待命和地面保障时推进，故障及维修期间暂停，修复后重新抽样。混合分布与其他分布仍需诊断，不得以等效指数率宣称保留原分布。此能力尚未通过 SIMLOX 等价验证。
   - 高阶可靠性可选字段：多故障模式（`FailureMode` / `failure_modes[]`）、冷备主被动（`ACPA` / `standby_mode`）、切换时间（`TSWOV` / `switchover_minutes`）、无故障发现（`NFFF` / `no_fault_found_probability`）。
 
 ### 1.3 保障系统与网络（Support Network）
@@ -110,14 +158,17 @@ sources in `field_selections`, and candidate ratios as unconfirmed.
 
 ## 2. Business IR 可靠性 Schema 与硬性约束
 
-Reliability schema support depends on the installed compiler and browser runtime.
-Inspect `docs/model-fields.md` and run `project_ir_check` / `project_ir_compile`
-to verify which path (`legacy` component failure model or fused `component_groups`
-/ `component_instances`) is supported for the target model; never mix incompatible
-reliability schemas in one model.
+The current standard execution-plan path is the fused reliability Plan:
 
-When targeting the fused reliability schema (where supported by the installed
-compiler/runtime), each reliability component/group supports:
+- Plan `reliability_policy` depends on the selected compiler/runtime and model
+  (for example v1, v2-calendar or v3-distributions); verify the actual plan.
+- Plan `components = []`
+- Plan `component_groups` and `component_instances` contain the reliability data
+
+When creating or editing `equipment_tree.components`, write the new schema.
+Do not copy the old legacy component-only failure model.
+
+Each reliability component/group supports:
 
 ```json
 {
@@ -182,10 +233,10 @@ components and do not use `failure_threshold`.
 1. **缺失参数与边界诊断**：
    - 逐项按参考指南建立来源、转换、目标路径和支持状态记录；不支持、待确认或无法无损表达的内容保存在单独的抽取记录中，不得静默删除或伪造 Business IR 字段。
    - 抽取过程中若缺少影响仿真的关键参数（如 MTBF/MTTR 数值、单位、故障计时基准），**必须向用户追问**，严禁自行编造。
-   - 浏览器与编译器支持边界以当前安装的运行时、`docs/model-fields.md` 及实际 check/compile 诊断为准；未支持的高级语义（如混合分布、完整库存策略、多机波次、日历/非指数故障、PM、备件、运输、event-time-v2、自然结束等）执行前必须明确诊断并告知，不可静默丢弃。
+   - 浏览器支持受限的多机波次、PM 周期、备件库存、按路线容量分批运输及实例级指数／Weibull／lognormal 故障；必须逐项验证其约束和实际语义。其他与混合分布、完整库存策略、event-time-v2、自然结束等仍不支持，执行前必须明确诊断并告知，不可静默丢弃。
 2. **生成/更新草稿**：
    - 将抽取结果写入 `model/business-ir.draft.json`，并向用户展示当前抽取的对象、任务、资源、参数、规则与假设（含文件路径与 Business ID）。
-   - After editing, never trust the old fingerprint; call the real check tool.
+   - v2 不可直接送入现有 v1 check/compile；只有显式生成并核对 legacy-v1 投影后才可使用旧工具。After editing a v1 draft, never trust the old fingerprint; call the real check tool.
    - Do not run when asked only to generate or review.
 3. **编译与执行（当用户要求运行时）**：
    Use these actual tools in order:

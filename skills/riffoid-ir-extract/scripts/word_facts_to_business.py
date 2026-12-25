@@ -965,13 +965,20 @@ def main():
     p.add_argument('--business', type=Path, required=True, help='Output Business IR draft JSON')
     p.add_argument('--ledger', type=Path, required=True, help='Output projection ledger & readiness JSON')
     p.add_argument('--inventory', type=Path, help='Source inventory required to validate user confirmations')
+    p.add_argument('--contract', choices=('v2', 'legacy-v1'), default='v2', help='Business IR 合同；v2 是完整业务合同，legacy-v1 为旧版编译器投影')
     p.add_argument('--duration-minutes', type=int, default=None, help='Optional simulation horizon in minutes (e.g. 1440 for 1 day)')
     a = p.parse_args()
     try:
         facts_doc = json.loads(a.facts.read_text(encoding='utf-8-sig'))
         catalog = json.loads((Path(__file__).resolve().parent.parent / 'references' / 'simlox-field-catalog.json').read_text(encoding='utf-8'))
         inventory = json.loads(a.inventory.read_text(encoding='utf-8-sig')) if a.inventory else None
-        business, ledger = convert_word_facts(facts_doc, catalog, duration_minutes=a.duration_minutes, inventory=inventory)
+        if a.contract == 'v2':
+            if a.duration_minutes is not None:
+                raise ValueError('--duration-minutes 仅适用于 legacy-v1；v2 不应虚构映射文档之外的仿真时长')
+            from word_facts_to_business_v2 import convert
+            business, ledger = convert(facts_doc, catalog, inventory)
+        else:
+            business, ledger = convert_word_facts(facts_doc, catalog, duration_minutes=a.duration_minutes, inventory=inventory)
         for path, obj in ((a.business, business), (a.ledger, ledger)):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(json.dumps(obj, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')

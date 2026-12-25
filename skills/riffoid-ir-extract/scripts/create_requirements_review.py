@@ -14,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from semantic_checks import equivalent, inspect_numeric, numeric_value
 from identity_checks import resolve_identities, resolve_temporary_identities
 from group_confirmation_checks import confirmed_column_units, selected_conflicts
+from entity_tree import make_tree
 
 DOMAINS = [
     ('mission', '一、任务剖面与执行计划', '描述作战/训练任务类型、适用机型、触发剖面与执行单位'),
@@ -348,7 +349,7 @@ def build(inventory, facts, catalog, ledger=None):
                 ir_html = ''
                 if ledger is not None:
                     ir_states={e.get('status') for e in ledger_by_key.get((t['name'],field['name'],entity),[])}
-                    if 'mapped' in ir_states:ir_label='Business IR：核心字段已写入'
+                    if 'mapped' in ir_states:ir_label='Business IR：正式业务字段已写入' if ledger.get('business_contract')=='aircraft-business-ir/v2' else 'Business IR：核心字段已写入'
                     elif 'business_ir_extended' in ir_states:ir_label='Business IR：扩展资料已保存'
                     elif 'unconfirmed' in ir_states:ir_label='Business IR：待确认，未写入'
                     elif 'source_only' in ir_states:ir_label='Business IR：仅保留来源'
@@ -439,6 +440,7 @@ def build(inventory, facts, catalog, ledger=None):
     warnings_html = f'<section class="warn-box"><h3>需人工检查的文档提示</h3><ul>{warnings}</ul></section>' if warnings else ''
     source_chips = ''.join(f'<span class="doc-chip">{esc(s["name"])}</span>' for s in sources.values())
     total_todo = sum(counts[st] for st in ('待核对', '待确认', '暂定关联', '明确未提供', '未提及'))
+    entity_tree = make_tree(items, chosen_conflicts)
 
     content = '''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>仿真建模需求核对文档</title><style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--brand:#1e3a5f;--brand2:#2563eb;
@@ -455,6 +457,7 @@ header .sub{opacity:.88;font-size:.92rem}
 .layout{max-width:1440px;margin:0 auto;padding:1.25rem;display:grid;grid-template-columns:250px minmax(0,1fr);gap:1.25rem;align-items:start}
 aside.sidebar{position:sticky;top:1rem;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem;max-height:calc(100vh - 2rem);overflow:auto}
 aside h3{margin:0 0 .75rem;font-size:.95rem;color:var(--brand)}
+.tree-indent{margin-left:.65rem;padding-left:.55rem;border-left:1px solid #dbe3ee}.tree-select{border:0;background:transparent;text-align:left;color:#1e3a5f;font:inherit;cursor:pointer;padding:.25rem;overflow-wrap:anywhere}.tree-select:hover,.tree-select.selected{background:#dbeafe;border-radius:5px}.tree-leaf{margin:.15rem 0}.tree-warning{color:#9a3412;font-size:.8rem}.view-button{background:#1d4ed8;color:white;border:0;border-radius:7px;padding:.55rem .85rem;cursor:pointer}.object-card{background:white;border:1px solid var(--line);border-radius:12px;padding:1rem;margin-bottom:1rem}.object-card h2{margin:.2rem 0}.object-card .table-wrap{margin-top:1rem}.tree-tip{font-size:.8rem;color:var(--muted)}
 aside details{margin-bottom:.55rem}aside summary{cursor:pointer;font-weight:600;font-size:.86rem;color:#1e293b;padding:.25rem 0}
 .nav-links{display:flex;flex-direction:column;gap:.2rem;padding:.2rem 0 .2rem .65rem;border-left:2px solid #e2e8f0;margin-top:.2rem}
 .nav-links a,.nav-extra a{text-decoration:none;color:#334155;font-size:.82rem;padding:.22rem .4rem;border-radius:6px;display:flex;justify-content:space-between;gap:.4rem}
@@ -534,8 +537,10 @@ body.compact blockquote{background:transparent;padding:.1rem .45rem;font-size:.8
   </div>
 </div></header>
 <div class="layout">
-  <aside class="sidebar"><h3>业务目录导航</h3>__NAV__</aside>
+  <aside class="sidebar"><h3>按对象浏览</h3><p class="tree-tip">依据文档明确的对象关系整理；无法确定的关系单独列出。</p>__ENTITY_TREE__<details><summary>按 SIMLOX 数据表浏览</summary>__NAV__</details></aside>
   <main>
+    <section id="object-view" class="object-card"><h2 id="object-title">选择左侧对象查看需求</h2><p class="sec-desc">展开飞机、基地或任务，选择对象查看字段、来源和 Business IR 状态。装用件和库存备件分别展示；不确定的归属请在待确认目录核对。</p><div id="object-fields"></div><button type="button" class="view-button" id="open-field-review">按字段核对全部对象</button></section>
+    <div id="field-review" hidden>
     <div class="kpi-grid">
       <button type="button" class="kpi active" data-kstatus=""><div class="kpi-num">__TOTAL_ROWS__</div><div class="kpi-label">字段核对行（含未识别表占位）</div></button>
       <button type="button" class="kpi kpi-ok" data-kstatus="已提取"><div class="kpi-num">__FOUND__</div><div class="kpi-label">已提取（通过核验）</div></button>
@@ -557,9 +562,10 @@ body.compact blockquote{background:transparent;padding:.1rem .45rem;font-size:.8
         <label class="toggle"><input id="compactMode" type="checkbox" checked> 简洁阅读模式</label>
       </div>
       <p class="notice">按每张表已识别出的对象逐字段检查；同一名称跨表分别统计，共 __KNOWN_ENTITIES__ 个表内对象。__UNKNOWN_TABLES__ 张表尚未识别对象，其 __UNKNOWN_ROWS__ 行为表级占位。未提及/未抽取表示需要核对原文，不能断言原文没有；部分字段可能是可选或不适用，不能要求一律填写。未识别的对象不会自动出现。已提取是形式核验状态，并非用户确认或已验证模型。</p>
-      <p class="notice">整理概况：已提取 __FOUND__，暂定关联 __TENTATIVE__，待核对 __CONFLICT__，待确认 __UNCERTAIN__，明确未提供 __EXPLICIT__，未提及/未抽取 __MISSING__（待处理及表占位 __TODO__）。Business IR 扩展资料仅表示已保存，不能证明编译或运行支持。</p>
+      <p class="notice">整理概况：已提取 __FOUND__，暂定关联 __TENTATIVE__，待核对 __CONFLICT__，待确认 __UNCERTAIN__，明确未提供 __EXPLICIT__，未提及/未抽取 __MISSING__（待处理及表占位 __TODO__）。字段写入 Business IR 不表示下游编译或运行支持。</p>
     </div>
     __TABLE_CONTENT__
+    </div>
   </main>
 </div>
 <script>
@@ -567,6 +573,26 @@ const q=document.querySelector('#q'),s=document.querySelector('#s'),hm=document.
 const entityNames=[...new Set([...document.querySelectorAll('.domain-group tr[data-entity]')].map(r=>r.dataset.entity).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-CN'));
 entityNames.forEach(name=>{const opt=document.createElement('option');opt.value=name;opt.textContent=name;ef.appendChild(opt);});
 let activeDomain='';
+const objectView=document.querySelector('#object-view'),fieldReview=document.querySelector('#field-review'),objectFields=document.querySelector('#object-fields');
+document.querySelector('#open-field-review').addEventListener('click',()=>{fieldReview.hidden=false;fieldReview.scrollIntoView({behavior:'smooth'});});
+document.querySelectorAll('.nav-links a,.nav-extra a').forEach(a=>a.addEventListener('click',()=>{fieldReview.hidden=false;}));
+document.querySelectorAll('.tree-select').forEach(btn=>btn.addEventListener('click',event=>{
+  event.stopPropagation();
+  document.querySelectorAll('.tree-select').forEach(b=>b.classList.toggle('selected',b===btn));
+  const entities=JSON.parse(btn.dataset.entities);
+  document.querySelector('#object-title').textContent=btn.textContent;
+  objectFields.replaceChildren();
+  document.querySelectorAll('#field-review section.table-card').forEach(section=>{
+    const rows=[...section.querySelectorAll('tbody tr[data-entity]')].filter(r=>entities.includes(r.dataset.entity));
+    if(!rows.length)return;
+    const group=document.createElement('section');
+    const heading=document.createElement('h3');heading.textContent=section.querySelector('h3')?.textContent||'相关字段';group.appendChild(heading);
+    const wrap=document.createElement('div');wrap.className='table-wrap';
+    const table=document.createElement('table');table.appendChild(section.querySelector('thead').cloneNode(true));
+    const body=document.createElement('tbody');rows.forEach(row=>{const copy=row.cloneNode(true);copy.hidden=false;body.appendChild(copy);});table.appendChild(body);wrap.appendChild(table);group.appendChild(wrap);objectFields.appendChild(group);
+  });
+  objectView.scrollIntoView({behavior:'smooth',block:'start'});
+}));
 function applyCompact(){document.body.classList.toggle('compact',cm.checked);}
 function filter(){
   const v=q.value.trim().toLowerCase(), st=s.value, hideM=hm.checked;
@@ -619,6 +645,7 @@ applyCompact();filter();
         '__TODO__': total_todo,
         '__SOURCES__': source_chips,
         '__NAV__': ''.join(nav_html),
+        '__ENTITY_TREE__': entity_tree,
         '__TABS__': ''.join(tab_html),
         '__WARNINGS__': warnings_html,
         '__ATTENTION__': attention_html,

@@ -1,5 +1,7 @@
 # SIMLOX 原生 JSON 到 Business IR 草稿
 
+多 Word 事实默认使用 [Business IR v2 完整合同](business-ir-v2.md)，以下 `simlox_to_business.py` 说明仅适用于旧版 v1 投影，不代表 225 字段完整支持。
+
 执行 `python <skill>/scripts/simlox_to_business.py INPUT --business DRAFT --ledger LEDGER`。输入为 `model.tables[].columns`、`instances[].rows`，输出两份独立文件。草稿使用 `aircraft-business-ir/v1` 的分区及实体封装，按当前草稿内容计算摘要和 fingerprint；不声称已通过校验。`source.canonical_sha256` 是已投影的 canonical 草稿摘要，不是原始 SIMLOX 文件摘要。台账逐个保留全部来源字段、空值、原值、JSON 来源坐标、目标指针、状态及原因；`source_only` 需要阅读后按证据继续建模或报告缺口。空值不是 0；不属于 HTML 核心清单的表/列也保留。审查实际内容，不要将“目标指针存在”当作语义等价证明。
 
 ## 自动投影范围
